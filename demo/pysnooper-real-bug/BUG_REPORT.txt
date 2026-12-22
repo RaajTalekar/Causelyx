@@ -1,0 +1,1 @@
+When a file path is passed as the trace output, PySnooper should append trace text to that file. Instead, writing the trace crashes with a NameError.

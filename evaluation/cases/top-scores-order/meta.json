@@ -1,0 +1,24 @@
+{
+  "id": "top-scores-order",
+  "title": "Leaderboard sorted ascending",
+  "category": "sort-order",
+  "difficulty": "easy",
+  "tags": [
+    "sorting"
+  ],
+  "bug_report": "The leaderboard shows the lowest scores first instead of the highest ones.",
+  "faulty": [
+    {
+      "file": "leaderboard.py",
+      "function": "top_scores"
+    }
+  ],
+  "reference_fix": {
+    "file": "leaderboard.py",
+    "function": "top_scores",
+    "source": "def top_scores(scores, n):\n    \"\"\"The n highest scores, best first.\"\"\"\n    return sorted(scores, reverse=True)[:n]"
+  },
+  "source_files": [
+    "leaderboard.py"
+  ]
+}

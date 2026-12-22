@@ -1,0 +1,4 @@
+case,repeat,solved,attempts,tokens,seconds,selected_hit,shortlist_hit,correct,patched
+thefuck-1,1,1,4,4389,34.16,0,1,1,thefuck/rules/pip_unknown_command.py::get_new_command
+thefuck-25,1,0,5,4577,38.89,1,1,0,
+thefuck-27,1,0,5,4902,36.88,1,1,0,

@@ -1,0 +1,45 @@
+{
+  "id": "thefuck-27",
+  "title": "thefuck bug 27",
+  "category": "real-world",
+  "difficulty": "real",
+  "tags": [
+    "bugsinpy",
+    "thefuck"
+  ],
+  "bug_report": "When a user opens a domain without a URL scheme, thefuck should make a usable web URL for open, xdg-open, gnome-open, and kde-open commands.",
+  "faulty": [
+    {
+      "file": "thefuck/rules/open.py",
+      "function": "get_new_command"
+    }
+  ],
+  "reference_fix": {
+    "file": "thefuck/rules/open.py",
+    "function": "get_new_command",
+    "source": "def get_new_command(command, settings):\n    return command.script.replace('open ', 'open http://')"
+  },
+  "source_files": [],
+  "bugsinpy": {
+    "project": "thefuck",
+    "bug": "27",
+    "python_version": "3.7.0",
+    "buggy": "bc6b107066d3f1e60b4cfcaa8cf6399e98cf1b1c",
+    "fixed": "1becd92b126a368d6e7d93aa8eea209414ce4aa2"
+  },
+  "env": {
+    "python": "/Users/raajtalekar/bugs/venvs/thefuck-27/bin/python",
+    "test_targets": [
+      "tests/rules/test_open.py"
+    ],
+    "acceptance": "regression",
+    "known_failing": [],
+    "test_timeout": 300.0,
+    "runner": "pytest"
+  },
+  "fail_to_pass": [
+    "tests/rules/test_open.py::test_get_new_command[command6-xdg-open http:/foo.io]",
+    "tests/rules/test_open.py::test_get_new_command[command7-gnome-open http:/foo.io]",
+    "tests/rules/test_open.py::test_get_new_command[command8-kde-open http:/foo.io]"
+  ]
+}

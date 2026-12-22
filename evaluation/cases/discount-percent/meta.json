@@ -1,0 +1,24 @@
+{
+  "id": "discount-percent",
+  "title": "Percentage discount treated as a fraction",
+  "category": "wrong-operator",
+  "difficulty": "easy",
+  "tags": [
+    "formula"
+  ],
+  "bug_report": "Applying a 20 percent discount to a price of 200 gives a huge negative number instead of 160.",
+  "faulty": [
+    {
+      "file": "pricing.py",
+      "function": "apply_discount"
+    }
+  ],
+  "reference_fix": {
+    "file": "pricing.py",
+    "function": "apply_discount",
+    "source": "def apply_discount(price, percent):\n    \"\"\"Return the price after taking `percent` percent off (percent is 0-100).\"\"\"\n    return price - price * percent / 100"
+  },
+  "source_files": [
+    "pricing.py"
+  ]
+}

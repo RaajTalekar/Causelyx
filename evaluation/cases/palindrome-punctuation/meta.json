@@ -1,0 +1,24 @@
+{
+  "id": "palindrome-punctuation",
+  "title": "Palindrome check ignores punctuation",
+  "category": "missing-edge-case",
+  "difficulty": "medium",
+  "tags": [
+    "string"
+  ],
+  "bug_report": "The phrase 'A man, a plan, a canal: Panama' is not recognised as a palindrome even though it should be.",
+  "faulty": [
+    {
+      "file": "text_tools.py",
+      "function": "is_palindrome"
+    }
+  ],
+  "reference_fix": {
+    "file": "text_tools.py",
+    "function": "is_palindrome",
+    "source": "def is_palindrome(text):\n    \"\"\"True if text reads the same backwards, ignoring case, spaces and punctuation.\"\"\"\n    cleaned = \"\".join(ch.lower() for ch in text if ch.isalnum())\n    return cleaned == cleaned[::-1]"
+  },
+  "source_files": [
+    "text_tools.py"
+  ]
+}

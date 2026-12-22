@@ -1,0 +1,45 @@
+{
+  "id": "pysnooper-3",
+  "title": "PySnooper bug 3",
+  "category": "real-world",
+  "difficulty": "real",
+  "tags": [
+    "bugsinpy",
+    "pysnooper"
+  ],
+  "bug_report": "Passing a file path as the output argument makes the tool crash instead of writing the log to that file.",
+  "faulty": [
+    {
+      "file": "pysnooper/pysnooper.py",
+      "function": "get_write_function"
+    }
+  ],
+  "reference_fix": {
+    "file": "pysnooper/pysnooper.py",
+    "function": "get_write_function",
+    "source": "def get_write_function(output):\n    if output is None:\n        def write(s):\n            stderr = sys.stderr\n            stderr.write(s)\n    elif isinstance(output, (pycompat.PathLike, str)):\n        def write(s):\n            with open(output, 'a') as output_file:\n                output_file.write(s)\n    else:\n        assert isinstance(output, utils.WritableStream)\n        def write(s):\n            output.write(s)\n\n    return write"
+  },
+  "source_files": [],
+  "bugsinpy": {
+    "project": "PySnooper",
+    "bug": "3",
+    "python_version": "3.8.1",
+    "buggy": "6e3d797be3fa0a746fb5b1b7c7fea78eb926c208",
+    "fixed": "15555ed760000b049aff8fecc79d29339c1224c3"
+  },
+  "env": {
+    "python": "/Users/raajtalekar/bugs/venvs/pysnooper-3/bin/python",
+    "test_targets": [
+      "tests/test_pysnooper.py"
+    ],
+    "acceptance": "regression",
+    "known_failing": [
+      "tests/test_pysnooper.py::test_variables"
+    ],
+    "test_timeout": 300.0,
+    "runner": "pytest"
+  },
+  "fail_to_pass": [
+    "tests/test_pysnooper.py::test_file_output"
+  ]
+}

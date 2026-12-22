@@ -1,0 +1,25 @@
+{
+  "id": "slug-no-overlap",
+  "title": "Bug report shares no words with the code",
+  "category": "wrong-constant",
+  "difficulty": "hard",
+  "tags": [
+    "no-overlap",
+    "fallback"
+  ],
+  "bug_report": "Blog post web addresses contain underscores where dashes are expected.",
+  "faulty": [
+    {
+      "file": "slugs.py",
+      "function": "make_slug"
+    }
+  ],
+  "reference_fix": {
+    "file": "slugs.py",
+    "function": "make_slug",
+    "source": "def make_slug(title):\n    \"\"\"Convert a title into a URL-friendly identifier.\"\"\"\n    return title.strip().lower().replace(\" \", \"-\")"
+  },
+  "source_files": [
+    "slugs.py"
+  ]
+}

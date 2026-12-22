@@ -1,0 +1,43 @@
+{
+  "id": "thefuck-1",
+  "title": "thefuck bug 1",
+  "category": "real-world",
+  "difficulty": "real",
+  "tags": [
+    "bugsinpy",
+    "thefuck"
+  ],
+  "bug_report": "When pip reports an unknown command and suggests a correction, thefuck should replace the misspelled subcommand in the original pip command, including names containing punctuation.",
+  "faulty": [
+    {
+      "file": "thefuck/rules/pip_unknown_command.py",
+      "function": "get_new_command"
+    }
+  ],
+  "reference_fix": {
+    "file": "thefuck/rules/pip_unknown_command.py",
+    "function": "get_new_command",
+    "source": "def get_new_command(command):\n    broken_cmd = re.findall(r'ERROR: unknown command \"([^\"]+)\"',\n                            command.output)[0]\n    new_cmd = re.findall(r'maybe you meant \"([^\"]+)\"', command.output)[0]\n\n    return replace_argument(command.script, broken_cmd, new_cmd)"
+  },
+  "source_files": [],
+  "bugsinpy": {
+    "project": "thefuck",
+    "bug": "1",
+    "python_version": "3.7.0",
+    "buggy": "2ced7a7f33ae0bec3ffc7a43ce95330bdf6cfcb9",
+    "fixed": "444908ce1c17767ef4aaf9e0b4950497914f7f63"
+  },
+  "env": {
+    "python": "/Users/raajtalekar/bugs/venvs/thefuck-1/bin/python",
+    "test_targets": [
+      "tests/rules/test_pip_unknown_command.py"
+    ],
+    "acceptance": "regression",
+    "known_failing": [],
+    "test_timeout": 300.0,
+    "runner": "pytest"
+  },
+  "fail_to_pass": [
+    "tests/rules/test_pip_unknown_command.py::test_get_new_command[pip un+install thefuck-un+install-uninstall-pip uninstall thefuck]"
+  ]
+}

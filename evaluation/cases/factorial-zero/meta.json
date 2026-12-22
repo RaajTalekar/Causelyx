@@ -1,0 +1,24 @@
+{
+  "id": "factorial-zero",
+  "title": "0! returns 0 and breaks choose()",
+  "category": "wrong-constant",
+  "difficulty": "easy",
+  "tags": [
+    "base-case"
+  ],
+  "bug_report": "The factorial of zero should be one but the function returns zero, which also makes choose(4, 4) fail.",
+  "faulty": [
+    {
+      "file": "combinatorics.py",
+      "function": "factorial"
+    }
+  ],
+  "reference_fix": {
+    "file": "combinatorics.py",
+    "function": "factorial",
+    "source": "def factorial(n):\n    \"\"\"n! for n >= 0 (0! is 1).\"\"\"\n    if n < 0:\n        raise ValueError(\"n must be non-negative\")\n    if n == 0:\n        return 1\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result"
+  },
+  "source_files": [
+    "combinatorics.py"
+  ]
+}

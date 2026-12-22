@@ -1,0 +1,25 @@
+{
+  "id": "adult-boundary",
+  "title": "18-year-olds are refused (bug is in a helper)",
+  "category": "boundary-condition",
+  "difficulty": "hard",
+  "tags": [
+    "callee",
+    "no-direct-test"
+  ],
+  "bug_report": "An 18 year old registered voter is told they are not allowed to vote.",
+  "faulty": [
+    {
+      "file": "voting.py",
+      "function": "is_adult"
+    }
+  ],
+  "reference_fix": {
+    "file": "voting.py",
+    "function": "is_adult",
+    "source": "def is_adult(age):\n    \"\"\"True when the person has reached adulthood (18 or older).\"\"\"\n    return age >= 18"
+  },
+  "source_files": [
+    "voting.py"
+  ]
+}

@@ -1,0 +1,4 @@
+case,repeat,solved,attempts,tokens,seconds,selected_hit,shortlist_hit,correct,patched
+cookiecutter-3,1,1,1,4210,93.83,1,1,1,cookiecutter/prompt.py::read_user_choice
+cookiecutter-3,2,1,1,4212,46.53,1,1,1,cookiecutter/prompt.py::read_user_choice
+cookiecutter-3,3,1,1,4200,46.24,1,1,1,cookiecutter/prompt.py::read_user_choice

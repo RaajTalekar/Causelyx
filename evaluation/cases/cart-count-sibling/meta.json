@@ -1,0 +1,25 @@
+{
+  "id": "cart-count-sibling",
+  "title": "Cart count ignores quantities (class with siblings)",
+  "category": "logic-error",
+  "difficulty": "medium",
+  "tags": [
+    "class",
+    "sibling-methods"
+  ],
+  "bug_report": "The cart badge shows the number of different products rather than the number of items when a product is added more than once.",
+  "faulty": [
+    {
+      "file": "cart.py",
+      "function": "count"
+    }
+  ],
+  "reference_fix": {
+    "file": "cart.py",
+    "function": "Cart.count",
+    "source": "    def count(self):\n        \"\"\"Number of items in the cart, counting quantities.\"\"\"\n        return sum(qty for _price, qty in self.lines.values())"
+  },
+  "source_files": [
+    "cart.py"
+  ]
+}

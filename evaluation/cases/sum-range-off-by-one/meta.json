@@ -1,0 +1,24 @@
+{
+  "id": "sum-range-off-by-one",
+  "title": "Inclusive range sum drops the last number",
+  "category": "off-by-one",
+  "difficulty": "easy",
+  "tags": [
+    "loop-bound"
+  ],
+  "bug_report": "sum_range(1, 5) returns 10 but the total of the numbers 1 through 5 should be 15 - the last number is left out.",
+  "faulty": [
+    {
+      "file": "mathutils.py",
+      "function": "sum_range"
+    }
+  ],
+  "reference_fix": {
+    "file": "mathutils.py",
+    "function": "sum_range",
+    "source": "def sum_range(start, end):\n    \"\"\"Sum of all integers from start to end, both included.\"\"\"\n    total = 0\n    for n in range(start, end + 1):\n        total += n\n    return total"
+  },
+  "source_files": [
+    "mathutils.py"
+  ]
+}

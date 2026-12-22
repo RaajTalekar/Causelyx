@@ -1,0 +1,24 @@
+{
+  "id": "celsius-offset",
+  "title": "Wrong constant in temperature conversion",
+  "category": "wrong-constant",
+  "difficulty": "medium",
+  "tags": [
+    "magic-number"
+  ],
+  "bug_report": "100 degrees Celsius should convert to 212 Fahrenheit but the converter returns 203.",
+  "faulty": [
+    {
+      "file": "temperature.py",
+      "function": "to_fahrenheit"
+    }
+  ],
+  "reference_fix": {
+    "file": "temperature.py",
+    "function": "to_fahrenheit",
+    "source": "def to_fahrenheit(celsius):\n    \"\"\"Convert degrees Celsius to degrees Fahrenheit.\"\"\"\n    return celsius * 9 / 5 + 32"
+  },
+  "source_files": [
+    "temperature.py"
+  ]
+}

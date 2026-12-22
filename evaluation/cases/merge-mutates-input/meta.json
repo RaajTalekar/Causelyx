@@ -1,0 +1,24 @@
+{
+  "id": "merge-mutates-input",
+  "title": "Merging settings changes the defaults",
+  "category": "shared-state-mutation",
+  "difficulty": "medium",
+  "tags": [
+    "side-effect"
+  ],
+  "bug_report": "After merging user overrides into the default settings, the default settings dictionary itself has been changed.",
+  "faulty": [
+    {
+      "file": "settings.py",
+      "function": "merge_settings"
+    }
+  ],
+  "reference_fix": {
+    "file": "settings.py",
+    "function": "merge_settings",
+    "source": "def merge_settings(defaults, overrides):\n    \"\"\"Return a NEW dict: defaults updated with overrides. Inputs must not change.\"\"\"\n    merged = dict(defaults)\n    merged.update(overrides)\n    return merged"
+  },
+  "source_files": [
+    "settings.py"
+  ]
+}

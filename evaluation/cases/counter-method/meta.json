@@ -1,0 +1,29 @@
+{
+  "id": "counter-method",
+  "title": "Word counter is case sensitive",
+  "category": "case-sensitivity",
+  "difficulty": "medium",
+  "tags": [
+    "class",
+    "two-valid-fixes"
+  ],
+  "bug_report": "Words that only differ by capital letters are counted as separate words.",
+  "faulty": [
+    {
+      "file": "wordcount.py",
+      "function": "add_text"
+    },
+    {
+      "file": "wordcount.py",
+      "function": "_tokenize"
+    }
+  ],
+  "reference_fix": {
+    "file": "wordcount.py",
+    "function": "WordCounter.add_text",
+    "source": "    def add_text(self, text):\n        \"\"\"Count every word of text; matching ignores capitalisation.\"\"\"\n        for word in self._tokenize(text):\n            word = word.lower()\n            self.counts[word] = self.counts.get(word, 0) + 1"
+  },
+  "source_files": [
+    "wordcount.py"
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "meta": {
+    "backend": "ollama",
+    "model": "qwen2.5-coder:7b",
+    "repeats": 1,
+    "cases": 3,
+    "created": "2026-11-27 17:09:08",
+    "seconds": 110.2,
+    "config": {
+      "backend": "ollama",
+      "model": "qwen2.5-coder:7b",
+      "host": "http://localhost:11434",
+      "api_key": "",
+      "temperature": 0.1,
+      "max_output_tokens": 768,
+      "request_timeout": 300.0,
+      "top_k": 8,
+      "callee_top_n": 3,
+      "callee_limit": 4,
+      "fallback_limit": 12,
+      "rerank_truncate": 600,
+      "use_callee_expansion": true,
+      "use_test_signal": true,
+      "max_attempts": 5,
+      "switch_unit_after": 2,
+      "feedback_on_retry": true,
+      "evidence_first_attempt": true,
+      "class_context": false,
+      "test_timeout": 120.0,
+      "runner": "auto",
+      "python": "",
+      "strict_acceptance": true,
+      "acceptance": "strict",
+      "known_failing": [],
+      "test_targets": [],
+      "explain": true,
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  },
+  "results": [
+    {
+      "case": "thefuck-1",
+      "title": "thefuck bug 1",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 1,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 4,
+      "shortlist_hit": true,
+      "fault_rank": 1,
+      "shortlist_size": 12,
+      "selected_hit": false,
+      "patched": "thefuck/rules/pip_unknown_command.py::get_new_command",
+      "fix_at_fault": true,
+      "selected": "thefuck/rules/brew_unknown_command.py::get_new_command",
+      "units_total": 581,
+      "tokens_in": 3888,
+      "tokens_out": 501,
+      "tokens": 4389,
+      "seconds": 34.16,
+      "message": "Fixed get_new_command in thefuck/rules/pip_unknown_command.py - 3 tests pass after 4 attempt(s).",
+      "root_cause_category": "extra-logic"
+    },
+    {
+      "case": "thefuck-25",
+      "title": "thefuck bug 25",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 1,
+      "status": "not_fixed",
+      "fixed": false,
+      "attempts": 5,
+      "shortlist_hit": true,
+      "fault_rank": 4,
+      "shortlist_size": 9,
+      "selected_hit": true,
+      "patched": "",
+      "fix_at_fault": false,
+      "selected": "thefuck/rules/mkdir_p.py::get_new_command",
+      "units_total": 268,
+      "tokens_in": 3965,
+      "tokens_out": 612,
+      "tokens": 4577,
+      "seconds": 38.89,
+      "message": "No verified fix after 5 attempt(s). The repository was left unchanged.",
+      "root_cause_category": ""
+    },
+    {
+      "case": "thefuck-27",
+      "title": "thefuck bug 27",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 1,
+      "status": "not_fixed",
+      "fixed": false,
+      "attempts": 5,
+      "shortlist_hit": true,
+      "fault_rank": 2,
+      "shortlist_size": 10,
+      "selected_hit": true,
+      "patched": "",
+      "fix_at_fault": false,
+      "selected": "thefuck/rules/open.py::get_new_command",
+      "units_total": 266,
+      "tokens_in": 4481,
+      "tokens_out": 421,
+      "tokens": 4902,
+      "seconds": 36.88,
+      "message": "No verified fix after 5 attempt(s). The repository was left unchanged.",
+      "root_cause_category": ""
+    }
+  ],
+  "summary": {
+    "runs": 3,
+    "fixed": 1,
+    "repair_rate": 33.3,
+    "correct_fix_rate": 33.3,
+    "plausible_only": 0,
+    "localization_recall": 100.0,
+    "selection_accuracy": 66.7,
+    "avg_attempts": 4.67,
+    "avg_tokens": 4622.7,
+    "avg_seconds": 36.64,
+    "median_seconds": 36.88,
+    "tokens_per_fix": 13868.0,
+    "seconds_per_fix": 109.93,
+    "by_category": {
+      "real-world": 33.3
+    },
+    "by_difficulty": {}
+  },
+  "ablation": {
+    "rows": [
+      {
+        "case": "thefuck-1",
+        "category": "real-world",
+        "difficulty": "real",
+        "modes": {
+          "v1": {
+            "rank": 2,
+            "size": 8,
+            "context_pct": 1.7,
+            "fallback": false
+          },
+          "v2": {
+            "rank": 2,
+            "size": 11,
+            "context_pct": 2.3,
+            "fallback": false
+          },
+          "v3": {
+            "rank": 1,
+            "size": 12,
+            "context_pct": 2.1,
+            "fallback": false
+          }
+        }
+      },
+      {
+        "case": "thefuck-25",
+        "category": "real-world",
+        "difficulty": "real",
+        "modes": {
+          "v1": {
+            "rank": 8,
+            "size": 8,
+            "context_pct": 2.5,
+            "fallback": false
+          },
+          "v2": {
+            "rank": 8,
+            "size": 9,
+            "context_pct": 2.8,
+            "fallback": false
+          },
+          "v3": {
+            "rank": 4,
+            "size": 9,
+            "context_pct": 2.7,
+            "fallback": false
+          }
+        }
+      },
+      {
+        "case": "thefuck-27",
+        "category": "real-world",
+        "difficulty": "real",
+        "modes": {
+          "v1": {
+            "rank": 2,
+            "size": 8,
+            "context_pct": 3.7,
+            "fallback": false
+          },
+          "v2": {
+            "rank": 2,
+            "size": 11,
+            "context_pct": 5.1,
+            "fallback": false
+          },
+          "v3": {
+            "rank": 2,
+            "size": 10,
+            "context_pct": 2.6,
+            "fallback": false
+          }
+        }
+      }
+    ],
+    "summary": {
+      "v1": {
+        "label": "Keyword only (Phase-I v1)",
+        "recall": 100.0,
+        "top1": 0.0,
+        "top3": 66.7,
+        "avg_size": 8,
+        "mrr": 0.375
+      },
+      "v2": {
+        "label": "+ call-aware expansion (v2)",
+        "recall": 100.0,
+        "top1": 0.0,
+        "top3": 66.7,
+        "avg_size": 10.3,
+        "mrr": 0.375
+      },
+      "v3": {
+        "label": "+ failing-test evidence (final)",
+        "recall": 100.0,
+        "top1": 33.3,
+        "top3": 66.7,
+        "avg_size": 10.3,
+        "mrr": 0.583
+      }
+    },
+    "cases": 3
+  }
+}

@@ -1,0 +1,4 @@
+# Causelyx itself needs nothing beyond the Python standard library.
+# pytest is what runs the *target* repository's tests (a built-in fallback runner exists
+# for plain `assert` tests if it is missing, but install it for real projects).
+pytest>=7.0

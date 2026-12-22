@@ -1,0 +1,523 @@
+{
+  "meta": {
+    "backend": "ollama",
+    "model": "qwen2.5-coder:14b",
+    "repeats": 3,
+    "cases": 2,
+    "created": "2026-11-27 18:39:19",
+    "seconds": 191.0,
+    "config": {
+      "backend": "ollama",
+      "model": "qwen2.5-coder:14b",
+      "host": "http://localhost:11434",
+      "api_key": "",
+      "temperature": 0.1,
+      "max_output_tokens": 768,
+      "request_timeout": 300.0,
+      "top_k": 8,
+      "callee_top_n": 3,
+      "callee_limit": 4,
+      "fallback_limit": 12,
+      "rerank_truncate": 600,
+      "use_callee_expansion": true,
+      "use_test_signal": true,
+      "max_attempts": 5,
+      "switch_unit_after": 2,
+      "feedback_on_retry": true,
+      "evidence_first_attempt": true,
+      "class_context": false,
+      "test_timeout": 120.0,
+      "runner": "auto",
+      "python": "",
+      "strict_acceptance": true,
+      "acceptance": "strict",
+      "known_failing": [],
+      "test_targets": [],
+      "explain": true,
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  },
+  "results": [
+    {
+      "case": "httpie-max-redirects",
+      "title": "HTTPie bug 2: max-redirects option ignored",
+      "category": "real-world",
+      "difficulty": "easy",
+      "repeat": 1,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 1,
+      "shortlist_size": 4,
+      "selected_hit": true,
+      "patched": "httpie/client.py::get_response",
+      "fix_at_fault": true,
+      "selected": "httpie/client.py::get_response",
+      "units_total": 4,
+      "tokens_in": 1258,
+      "tokens_out": 194,
+      "tokens": 1452,
+      "seconds": 29.4,
+      "message": "Fixed get_response in httpie/client.py - 1 tests pass after 1 attempt(s).",
+      "baseline_failed_tests": [
+        "tests/test_redirects.py::test_max_redirects_option_is_applied_to_request_session"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "httpie/client.py::get_response",
+          "unit_name": "get_response",
+          "status": "accepted",
+          "note": "All 1 tests pass.",
+          "replacement": "def get_response(args, config_dir):\n    \"\"\"Create a session and send a request using the CLI options.\"\"\"\n    requests_session = get_requests_session()\n    requests_session.max_redirects = args.max_redirects\n\n    return requests_session.request()",
+          "diff": "--- a/httpie/client.py\n+++ b/httpie/client.py\n@@ -1,6 +1,6 @@\n def get_response(args, config_dir):\n     \"\"\"Create a session and send a request using the CLI options.\"\"\"\n     requests_session = get_requests_session()\n+    requests_session.max_redirects = args.max_redirects\n \n-    # BUG: args.max_redirects is not copied onto requests_session.\n     return requests_session.request()",
+          "test_run": {
+            "exit_code": 0,
+            "clean": true,
+            "reason": "",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "total": 1,
+            "failed_tests": [],
+            "frames": [],
+            "duration": 0.16893267631530762,
+            "output": ".                                                                        [100%]\n1 passed in 0.00s\n",
+            "runner": "pytest",
+            "all_passed": true
+          },
+          "tokens_in": 393,
+          "tokens_out": 53,
+          "seconds": 7.38
+        }
+      ],
+      "root_cause_category": "missing-logic"
+    },
+    {
+      "case": "pysnooper-3",
+      "title": "PySnooper bug 3",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 1,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 2,
+      "shortlist_size": 5,
+      "selected_hit": true,
+      "patched": "pysnooper/pysnooper.py::get_write_function",
+      "fix_at_fault": true,
+      "selected": "pysnooper/pysnooper.py::get_write_function",
+      "units_total": 13,
+      "tokens_in": 2267,
+      "tokens_out": 261,
+      "tokens": 2528,
+      "seconds": 50.5,
+      "message": "Fixed get_write_function in pysnooper/pysnooper.py - 4 tests pass after 1 attempt(s).",
+      "baseline_failed_tests": [
+        "tests/test_pysnooper.py::test_variables",
+        "tests/test_pysnooper.py::test_file_output"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "pysnooper/pysnooper.py::get_write_function",
+          "unit_name": "get_write_function",
+          "status": "accepted",
+          "note": "Target tests pass, no new failures (1 unrelated test(s) fail as before).",
+          "replacement": "def get_write_function(output):\n    if output is None:\n        def write(s):\n            stderr = sys.stderr\n            stderr.write(s)\n    elif isinstance(output, (pycompat.PathLike, str)):\n        def write(s):\n            with open(output, 'a') as output_file:\n                output_file.write(s)\n    else:\n        assert isinstance(output, utils.WritableStream)\n        def write(s):\n            output.write(s)\n\n    return write",
+          "diff": "--- a/pysnooper/pysnooper.py\n+++ b/pysnooper/pysnooper.py\n@@ -5,7 +5,7 @@\n             stderr.write(s)\n     elif isinstance(output, (pycompat.PathLike, str)):\n         def write(s):\n-            with open(output_path, 'a') as output_file:\n+            with open(output, 'a') as output_file:\n                 output_file.write(s)\n     else:\n         assert isinstance(output, utils.WritableStream)",
+          "test_run": {
+            "exit_code": 1,
+            "clean": true,
+            "reason": "",
+            "passed": 4,
+            "failed": 1,
+            "errors": 0,
+            "total": 5,
+            "failed_tests": [
+              "tests/test_pysnooper.py::test_variables"
+            ],
+            "frames": [
+              {
+                "file": "tests/test_pysnooper.py",
+                "line": 62,
+                "func": "test_variables"
+              },
+              {
+                "file": "tests/utils.py",
+                "line": 133,
+                "func": "assert_output"
+              }
+            ],
+            "duration": 0.21199274063110352,
+            "output": ".F...                                                                    [100%]\n=================================== FAILURES ===================================\n________________________________ test_variables ________________________________\ntests/test_pysnooper.py:62: in test_variables\n    assert_output(\ntests/utils.py:133: in assert_output\n    'Output has {len(lines)} lines, while we expect '\nE   KeyError: 'len(lines)'\n=========================== short test summary info ============================\nFAILED tests/test_pysnooper.py::test_variables - KeyError: 'len(lines)'\n1 failed, 4 passed in 0.04s\n",
+            "runner": "pytest",
+            "all_passed": false
+          },
+          "tokens_in": 662,
+          "tokens_out": 96,
+          "seconds": 14.93
+        }
+      ],
+      "root_cause_category": "wrong-variable"
+    },
+    {
+      "case": "httpie-max-redirects",
+      "title": "HTTPie bug 2: max-redirects option ignored",
+      "category": "real-world",
+      "difficulty": "easy",
+      "repeat": 2,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 1,
+      "shortlist_size": 4,
+      "selected_hit": true,
+      "patched": "httpie/client.py::get_response",
+      "fix_at_fault": true,
+      "selected": "httpie/client.py::get_response",
+      "units_total": 4,
+      "tokens_in": 1258,
+      "tokens_out": 198,
+      "tokens": 1456,
+      "seconds": 24.27,
+      "message": "Fixed get_response in httpie/client.py - 1 tests pass after 1 attempt(s).",
+      "baseline_failed_tests": [
+        "tests/test_redirects.py::test_max_redirects_option_is_applied_to_request_session"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "httpie/client.py::get_response",
+          "unit_name": "get_response",
+          "status": "accepted",
+          "note": "All 1 tests pass.",
+          "replacement": "def get_response(args, config_dir):\n    \"\"\"Create a session and send a request using the CLI options.\"\"\"\n    requests_session = get_requests_session()\n    requests_session.max_redirects = args.max_redirects\n\n    return requests_session.request()",
+          "diff": "--- a/httpie/client.py\n+++ b/httpie/client.py\n@@ -1,6 +1,6 @@\n def get_response(args, config_dir):\n     \"\"\"Create a session and send a request using the CLI options.\"\"\"\n     requests_session = get_requests_session()\n+    requests_session.max_redirects = args.max_redirects\n \n-    # BUG: args.max_redirects is not copied onto requests_session.\n     return requests_session.request()",
+          "test_run": {
+            "exit_code": 0,
+            "clean": true,
+            "reason": "",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "total": 1,
+            "failed_tests": [],
+            "frames": [],
+            "duration": 0.18041396141052246,
+            "output": ".                                                                        [100%]\n1 passed in 0.00s\n",
+            "runner": "pytest",
+            "all_passed": true
+          },
+          "tokens_in": 393,
+          "tokens_out": 53,
+          "seconds": 10.2
+        }
+      ],
+      "root_cause_category": "missing-logic"
+    },
+    {
+      "case": "pysnooper-3",
+      "title": "PySnooper bug 3",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 2,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 2,
+      "shortlist_size": 5,
+      "selected_hit": true,
+      "patched": "pysnooper/pysnooper.py::get_write_function",
+      "fix_at_fault": true,
+      "selected": "pysnooper/pysnooper.py::get_write_function",
+      "units_total": 13,
+      "tokens_in": 2267,
+      "tokens_out": 264,
+      "tokens": 2531,
+      "seconds": 27.86,
+      "message": "Fixed get_write_function in pysnooper/pysnooper.py - 4 tests pass after 1 attempt(s).",
+      "baseline_failed_tests": [
+        "tests/test_pysnooper.py::test_variables",
+        "tests/test_pysnooper.py::test_file_output"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "pysnooper/pysnooper.py::get_write_function",
+          "unit_name": "get_write_function",
+          "status": "accepted",
+          "note": "Target tests pass, no new failures (1 unrelated test(s) fail as before).",
+          "replacement": "def get_write_function(output):\n    if output is None:\n        def write(s):\n            stderr = sys.stderr\n            stderr.write(s)\n    elif isinstance(output, (pycompat.PathLike, str)):\n        def write(s):\n            with open(output, 'a') as output_file:\n                output_file.write(s)\n    else:\n        assert isinstance(output, utils.WritableStream)\n        def write(s):\n            output.write(s)\n\n    return write",
+          "diff": "--- a/pysnooper/pysnooper.py\n+++ b/pysnooper/pysnooper.py\n@@ -5,7 +5,7 @@\n             stderr.write(s)\n     elif isinstance(output, (pycompat.PathLike, str)):\n         def write(s):\n-            with open(output_path, 'a') as output_file:\n+            with open(output, 'a') as output_file:\n                 output_file.write(s)\n     else:\n         assert isinstance(output, utils.WritableStream)",
+          "test_run": {
+            "exit_code": 1,
+            "clean": true,
+            "reason": "",
+            "passed": 4,
+            "failed": 1,
+            "errors": 0,
+            "total": 5,
+            "failed_tests": [
+              "tests/test_pysnooper.py::test_variables"
+            ],
+            "frames": [
+              {
+                "file": "tests/test_pysnooper.py",
+                "line": 62,
+                "func": "test_variables"
+              },
+              {
+                "file": "tests/utils.py",
+                "line": 133,
+                "func": "assert_output"
+              }
+            ],
+            "duration": 0.23067617416381836,
+            "output": ".F...                                                                    [100%]\n=================================== FAILURES ===================================\n________________________________ test_variables ________________________________\ntests/test_pysnooper.py:62: in test_variables\n    assert_output(\ntests/utils.py:133: in assert_output\n    'Output has {len(lines)} lines, while we expect '\nE   KeyError: 'len(lines)'\n=========================== short test summary info ============================\nFAILED tests/test_pysnooper.py::test_variables - KeyError: 'len(lines)'\n1 failed, 4 passed in 0.04s\n",
+            "runner": "pytest",
+            "all_passed": false
+          },
+          "tokens_in": 662,
+          "tokens_out": 96,
+          "seconds": 9.77
+        }
+      ],
+      "root_cause_category": "wrong-variable"
+    },
+    {
+      "case": "httpie-max-redirects",
+      "title": "HTTPie bug 2: max-redirects option ignored",
+      "category": "real-world",
+      "difficulty": "easy",
+      "repeat": 3,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 1,
+      "shortlist_size": 4,
+      "selected_hit": true,
+      "patched": "httpie/client.py::get_response",
+      "fix_at_fault": true,
+      "selected": "httpie/client.py::get_response",
+      "units_total": 4,
+      "tokens_in": 1258,
+      "tokens_out": 199,
+      "tokens": 1457,
+      "seconds": 23.77,
+      "message": "Fixed get_response in httpie/client.py - 1 tests pass after 1 attempt(s).",
+      "baseline_failed_tests": [
+        "tests/test_redirects.py::test_max_redirects_option_is_applied_to_request_session"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "httpie/client.py::get_response",
+          "unit_name": "get_response",
+          "status": "accepted",
+          "note": "All 1 tests pass.",
+          "replacement": "def get_response(args, config_dir):\n    \"\"\"Create a session and send a request using the CLI options.\"\"\"\n    requests_session = get_requests_session()\n    requests_session.max_redirects = args.max_redirects\n\n    return requests_session.request()",
+          "diff": "--- a/httpie/client.py\n+++ b/httpie/client.py\n@@ -1,6 +1,6 @@\n def get_response(args, config_dir):\n     \"\"\"Create a session and send a request using the CLI options.\"\"\"\n     requests_session = get_requests_session()\n+    requests_session.max_redirects = args.max_redirects\n \n-    # BUG: args.max_redirects is not copied onto requests_session.\n     return requests_session.request()",
+          "test_run": {
+            "exit_code": 0,
+            "clean": true,
+            "reason": "",
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "total": 1,
+            "failed_tests": [],
+            "frames": [],
+            "duration": 0.1866910457611084,
+            "output": ".                                                                        [100%]\n1 passed in 0.00s\n",
+            "runner": "pytest",
+            "all_passed": true
+          },
+          "tokens_in": 393,
+          "tokens_out": 53,
+          "seconds": 6.09
+        }
+      ],
+      "root_cause_category": "missing-logic"
+    },
+    {
+      "case": "pysnooper-3",
+      "title": "PySnooper bug 3",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 3,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 2,
+      "shortlist_size": 5,
+      "selected_hit": true,
+      "patched": "pysnooper/pysnooper.py::get_write_function",
+      "fix_at_fault": true,
+      "selected": "pysnooper/pysnooper.py::get_write_function",
+      "units_total": 13,
+      "tokens_in": 2267,
+      "tokens_out": 271,
+      "tokens": 2538,
+      "seconds": 35.1,
+      "message": "Fixed get_write_function in pysnooper/pysnooper.py - 4 tests pass after 1 attempt(s).",
+      "baseline_failed_tests": [
+        "tests/test_pysnooper.py::test_variables",
+        "tests/test_pysnooper.py::test_file_output"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "pysnooper/pysnooper.py::get_write_function",
+          "unit_name": "get_write_function",
+          "status": "accepted",
+          "note": "Target tests pass, no new failures (1 unrelated test(s) fail as before).",
+          "replacement": "def get_write_function(output):\n    if output is None:\n        def write(s):\n            stderr = sys.stderr\n            stderr.write(s)\n    elif isinstance(output, (pycompat.PathLike, str)):\n        def write(s):\n            with open(output, 'a') as output_file:\n                output_file.write(s)\n    else:\n        assert isinstance(output, utils.WritableStream)\n        def write(s):\n            output.write(s)\n\n    return write",
+          "diff": "--- a/pysnooper/pysnooper.py\n+++ b/pysnooper/pysnooper.py\n@@ -5,7 +5,7 @@\n             stderr.write(s)\n     elif isinstance(output, (pycompat.PathLike, str)):\n         def write(s):\n-            with open(output_path, 'a') as output_file:\n+            with open(output, 'a') as output_file:\n                 output_file.write(s)\n     else:\n         assert isinstance(output, utils.WritableStream)",
+          "test_run": {
+            "exit_code": 1,
+            "clean": true,
+            "reason": "",
+            "passed": 4,
+            "failed": 1,
+            "errors": 0,
+            "total": 5,
+            "failed_tests": [
+              "tests/test_pysnooper.py::test_variables"
+            ],
+            "frames": [
+              {
+                "file": "tests/test_pysnooper.py",
+                "line": 62,
+                "func": "test_variables"
+              },
+              {
+                "file": "tests/utils.py",
+                "line": 133,
+                "func": "assert_output"
+              }
+            ],
+            "duration": 0.21835684776306152,
+            "output": ".F...                                                                    [100%]\n=================================== FAILURES ===================================\n________________________________ test_variables ________________________________\ntests/test_pysnooper.py:62: in test_variables\n    assert_output(\ntests/utils.py:133: in assert_output\n    'Output has {len(lines)} lines, while we expect '\nE   KeyError: 'len(lines)'\n=========================== short test summary info ============================\nFAILED tests/test_pysnooper.py::test_variables - KeyError: 'len(lines)'\n1 failed, 4 passed in 0.04s\n",
+            "runner": "pytest",
+            "all_passed": false
+          },
+          "tokens_in": 662,
+          "tokens_out": 96,
+          "seconds": 12.22
+        }
+      ],
+      "root_cause_category": "wrong-variable"
+    }
+  ],
+  "summary": {
+    "runs": 6,
+    "fixed": 6,
+    "repair_rate": 100.0,
+    "correct_fix_rate": 100.0,
+    "plausible_only": 0,
+    "localization_recall": 100.0,
+    "selection_accuracy": 100.0,
+    "avg_attempts": 1,
+    "avg_tokens": 1993.7,
+    "avg_seconds": 31.82,
+    "median_seconds": 28.63,
+    "tokens_per_fix": 1993.7,
+    "seconds_per_fix": 31.82,
+    "by_category": {
+      "real-world": 100.0
+    },
+    "by_difficulty": {
+      "easy": 100.0
+    }
+  },
+  "ablation": {
+    "rows": [
+      {
+        "case": "httpie-max-redirects",
+        "category": "real-world",
+        "difficulty": "easy",
+        "modes": {
+          "v1": {
+            "rank": 1,
+            "size": 4,
+            "context_pct": 69.0,
+            "fallback": false
+          },
+          "v2": {
+            "rank": 1,
+            "size": 4,
+            "context_pct": 69.0,
+            "fallback": false
+          },
+          "v3": {
+            "rank": 1,
+            "size": 4,
+            "context_pct": 69.0,
+            "fallback": false
+          }
+        }
+      },
+      {
+        "case": "pysnooper-3",
+        "category": "real-world",
+        "difficulty": "real",
+        "modes": {
+          "v1": {
+            "rank": 2,
+            "size": 3,
+            "context_pct": 29.3,
+            "fallback": false
+          },
+          "v2": {
+            "rank": 2,
+            "size": 3,
+            "context_pct": 29.3,
+            "fallback": false
+          },
+          "v3": {
+            "rank": 2,
+            "size": 5,
+            "context_pct": 57.9,
+            "fallback": false
+          }
+        }
+      }
+    ],
+    "summary": {
+      "v1": {
+        "label": "Keyword only (Phase-I v1)",
+        "recall": 100.0,
+        "top1": 50.0,
+        "top3": 100.0,
+        "avg_size": 3.5,
+        "mrr": 0.75
+      },
+      "v2": {
+        "label": "+ call-aware expansion (v2)",
+        "recall": 100.0,
+        "top1": 50.0,
+        "top3": 100.0,
+        "avg_size": 3.5,
+        "mrr": 0.75
+      },
+      "v3": {
+        "label": "+ failing-test evidence (final)",
+        "recall": 100.0,
+        "top1": 50.0,
+        "top3": 100.0,
+        "avg_size": 4.5,
+        "mrr": 0.75
+      }
+    },
+    "cases": 2
+  }
+}

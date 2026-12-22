@@ -1,0 +1,4 @@
+case,repeat,solved,attempts,tokens,seconds,selected_hit,shortlist_hit,correct,patched
+pysnooper-3,1,1,1,2126,27.91,1,1,1,pysnooper/pysnooper.py::get_write_function
+pysnooper-3,2,1,1,2085,13.98,1,1,1,pysnooper/pysnooper.py::get_write_function
+pysnooper-3,3,1,1,2103,14.34,1,1,1,pysnooper/pysnooper.py::get_write_function

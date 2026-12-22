@@ -1,0 +1,632 @@
+{
+  "meta": {
+    "backend": "ollama",
+    "model": "qwen2.5-coder:7b",
+    "repeats": 1,
+    "cases": 2,
+    "created": "2026-11-27 17:11:25",
+    "seconds": 60.3,
+    "config": {
+      "backend": "ollama",
+      "model": "qwen2.5-coder:7b",
+      "host": "http://localhost:11434",
+      "api_key": "",
+      "temperature": 0.1,
+      "max_output_tokens": 768,
+      "request_timeout": 300.0,
+      "top_k": 8,
+      "callee_top_n": 3,
+      "callee_limit": 4,
+      "fallback_limit": 12,
+      "rerank_truncate": 600,
+      "use_callee_expansion": true,
+      "use_test_signal": true,
+      "max_attempts": 5,
+      "switch_unit_after": 2,
+      "feedback_on_retry": true,
+      "evidence_first_attempt": true,
+      "class_context": false,
+      "test_timeout": 120.0,
+      "runner": "auto",
+      "python": "",
+      "strict_acceptance": true,
+      "acceptance": "strict",
+      "known_failing": [],
+      "test_targets": [],
+      "explain": true,
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  },
+  "results": [
+    {
+      "case": "thefuck-25",
+      "title": "thefuck bug 25",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 1,
+      "status": "not_fixed",
+      "fixed": false,
+      "attempts": 5,
+      "shortlist_hit": true,
+      "fault_rank": 4,
+      "shortlist_size": 9,
+      "selected_hit": true,
+      "patched": "",
+      "fix_at_fault": false,
+      "selected": "thefuck/rules/mkdir_p.py::get_new_command",
+      "units_total": 268,
+      "tokens_in": 3965,
+      "tokens_out": 604,
+      "tokens": 4569,
+      "seconds": 32.6,
+      "message": "No verified fix after 5 attempt(s). The repository was left unchanged.",
+      "baseline_failed_tests": [
+        "tests/rules/test_mkdir_p.py::test_get_new_command[command1-hdfs dfs -mkdir -p foo/bar/baz]",
+        "tests/rules/test_mkdir_p.py::test_get_new_command[command2-./bin/hdfs dfs -mkdir -p foo/bar/baz]"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "thefuck/rules/mkdir_p.py::get_new_command",
+          "unit_name": "get_new_command",
+          "status": "not_applied",
+          "note": "The model returned the function unchanged.",
+          "replacement": "@sudo_support\ndef get_new_command(command, settings):\n    return re.sub('^mkdir (.*)', 'mkdir -p \\\\1', command.script)",
+          "diff": "",
+          "test_run": null,
+          "tokens_in": 442,
+          "tokens_out": 36,
+          "seconds": 1.84
+        },
+        {
+          "number": 2,
+          "unit_uid": "thefuck/rules/mkdir_p.py::get_new_command",
+          "unit_name": "get_new_command",
+          "status": "not_applied",
+          "note": "The model returned the function unchanged.",
+          "replacement": "@sudo_support\ndef get_new_command(command, settings):\n    return re.sub('^mkdir (.*)', 'mkdir -p \\\\1', command.script)",
+          "diff": "",
+          "test_run": null,
+          "tokens_in": 442,
+          "tokens_out": 36,
+          "seconds": 1.8
+        },
+        {
+          "number": 3,
+          "unit_uid": "thefuck/rules/cd_correction.py::get_new_command",
+          "unit_name": "get_new_command",
+          "status": "rejected",
+          "note": "2 test(s) still failing (was 2) - rolled back.",
+          "replacement": "@sudo_support\ndef get_new_command(command, settings):\n    \"\"\"\n    Attempt to rebuild the path string by spellchecking the directories.\n    If it fails (i.e. no directories are a close enough match), then it\n    defaults to the rules of cd_mkdir.\n    Change sensitivity by changing MAX_ALLOWED_DIFF. Default value is 0.6\n    \"\"\"\n    dest = command.script.split()[1].split(os.sep)\n    if dest[-1] == '':\n        dest = dest[:-1]\n    cwd = os.getcwd()\n    for directory in dest:\n        if directory == \".\":\n            continue\n        elif directory == \"..\":\n            cwd = os.path.split(cwd)[0]\n            continue\n        best_matches = get_close_matches(directory, _get_sub_dirs(cwd), cutoff=MAX_ALLOWED_DIFF)\n        if best_matches:\n            cwd = os.path.join(cwd, best_matches[0])\n        else:\n            return cd_mkdir.get_new_command(command, settings)\n    return 'hdfs dfs -mkdir -p \"{0}\"'.format(cwd)",
+          "diff": "--- a/thefuck/rules/cd_correction.py\n+++ b/thefuck/rules/cd_correction.py\n@@ -21,4 +21,4 @@\n             cwd = os.path.join(cwd, best_matches[0])\n         else:\n             return cd_mkdir.get_new_command(command, settings)\n-    return 'cd \"{0}\"'.format(cwd)\n+    return 'hdfs dfs -mkdir -p \"{0}\"'.format(cwd)",
+          "test_run": {
+            "exit_code": 1,
+            "clean": true,
+            "reason": "",
+            "passed": 9,
+            "failed": 2,
+            "errors": 0,
+            "total": 11,
+            "failed_tests": [
+              "tests/rules/test_mkdir_p.py::test_get_new_command[command1-hdfs dfs -mkdir -p foo/bar/baz]",
+              "tests/rules/test_mkdir_p.py::test_get_new_command[command2-./bin/hdfs dfs -mkdir -p foo/bar/baz]"
+            ],
+            "frames": [
+              {
+                "file": "tests/rules/test_mkdir_p.py",
+                "line": 30,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_mkdir_p.py",
+                "line": 30,
+                "func": "test_get_new_command"
+              }
+            ],
+            "duration": 0.2402660846710205,
+            "output": ".........FF                                                              [100%]\n=================================== FAILURES ===================================\n________ test_get_new_command[command1-hdfs dfs -mkdir -p foo/bar/baz] _________\ntests/rules/test_mkdir_p.py:30: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'hdfs dfs -mkdir foo/bar/baz' == 'hdfs dfs -mkdir -p foo/bar/baz'\nE     - hdfs dfs -mkdir foo/bar/baz\nE     + hdfs dfs -mkdir -p foo/bar/baz\nE     ?                +++\n_____ test_get_new_command[command2-./bin/hdfs dfs -mkdir -p foo/bar/baz] ______\ntests/rules/test_mkdir_p.py:30: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert './bin/hdfs d...r foo/bar/baz' == './bin/hdfs df...p foo/bar/baz'\nE     - ./bin/hdfs dfs -mkdir foo/bar/baz\nE     + ./bin/hdfs dfs -mkdir -p foo/bar/baz\nE     ?                      +++\n=========================== short test summary info ============================\nFAIL tests/rules/test_mkdir_p.py::test_get_new_command[command1-hdfs dfs -mkdir -p foo/bar/baz]\nFAIL tests/rules/test_mkdir_p.py::test_get_new_command[command2-./bin/hdfs dfs -mkdir -p foo/bar/baz]\n2 failed, 9 passed in 0.03 seconds\n",
+            "runner": "pytest",
+            "all_passed": false
+          },
+          "tokens_in": 623,
+          "tokens_out": 223,
+          "seconds": 10.56
+        },
+        {
+          "number": 4,
+          "unit_uid": "thefuck/rules/cd_correction.py::get_new_command",
+          "unit_name": "get_new_command",
+          "status": "rejected",
+          "note": "2 test(s) still failing (was 2) - rolled back.",
+          "replacement": "@sudo_support\ndef get_new_command(command, settings):\n    \"\"\"\n    Attempt to rebuild the path string by spellchecking the directories.\n    If it fails (i.e. no directories are a close enough match), then it\n    defaults to the rules of cd_mkdir.\n    Change sensitivity by changing MAX_ALLOWED_DIFF. Default value is 0.6\n    \"\"\"\n    dest = command.script.split()[1].split(os.sep)\n    if dest[-1] == '':\n        dest = dest[:-1]\n    cwd = os.getcwd()\n    for directory in dest:\n        if directory == \".\":\n            continue\n        elif directory == \"..\":\n            cwd = os.path.split(cwd)[0]\n            continue\n        best_matches = get_close_matches(directory, _get_sub_dirs(cwd), cutoff=MAX_ALLOWED_DIFF)\n        if best_matches:\n            cwd = os.path.join(cwd, best_matches[0])\n        else:\n            return cd_mkdir.get_new_command(command, settings)\n    return 'hdfs dfs -mkdir -p \"{0}\"'.format(cwd)",
+          "diff": "--- a/thefuck/rules/cd_correction.py\n+++ b/thefuck/rules/cd_correction.py\n@@ -21,4 +21,4 @@\n             cwd = os.path.join(cwd, best_matches[0])\n         else:\n             return cd_mkdir.get_new_command(command, settings)\n-    return 'cd \"{0}\"'.format(cwd)\n+    return 'hdfs dfs -mkdir -p \"{0}\"'.format(cwd)",
+          "test_run": {
+            "exit_code": 1,
+            "clean": true,
+            "reason": "",
+            "passed": 9,
+            "failed": 2,
+            "errors": 0,
+            "total": 11,
+            "failed_tests": [
+              "tests/rules/test_mkdir_p.py::test_get_new_command[command1-hdfs dfs -mkdir -p foo/bar/baz]",
+              "tests/rules/test_mkdir_p.py::test_get_new_command[command2-./bin/hdfs dfs -mkdir -p foo/bar/baz]"
+            ],
+            "frames": [
+              {
+                "file": "tests/rules/test_mkdir_p.py",
+                "line": 30,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_mkdir_p.py",
+                "line": 30,
+                "func": "test_get_new_command"
+              }
+            ],
+            "duration": 0.25443196296691895,
+            "output": ".........FF                                                              [100%]\n=================================== FAILURES ===================================\n________ test_get_new_command[command1-hdfs dfs -mkdir -p foo/bar/baz] _________\ntests/rules/test_mkdir_p.py:30: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'hdfs dfs -mkdir foo/bar/baz' == 'hdfs dfs -mkdir -p foo/bar/baz'\nE     - hdfs dfs -mkdir foo/bar/baz\nE     + hdfs dfs -mkdir -p foo/bar/baz\nE     ?                +++\n_____ test_get_new_command[command2-./bin/hdfs dfs -mkdir -p foo/bar/baz] ______\ntests/rules/test_mkdir_p.py:30: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert './bin/hdfs d...r foo/bar/baz' == './bin/hdfs df...p foo/bar/baz'\nE     - ./bin/hdfs dfs -mkdir foo/bar/baz\nE     + ./bin/hdfs dfs -mkdir -p foo/bar/baz\nE     ?                      +++\n=========================== short test summary info ============================\nFAIL tests/rules/test_mkdir_p.py::test_get_new_command[command1-hdfs dfs -mkdir -p foo/bar/baz]\nFAIL tests/rules/test_mkdir_p.py::test_get_new_command[command2-./bin/hdfs dfs -mkdir -p foo/bar/baz]\n2 failed, 9 passed in 0.03 seconds\n",
+            "runner": "pytest",
+            "all_passed": false
+          },
+          "tokens_in": 1120,
+          "tokens_out": 223,
+          "seconds": 13.49
+        },
+        {
+          "number": 5,
+          "unit_uid": "thefuck/rules/cd_correction.py::_get_sub_dirs",
+          "unit_name": "_get_sub_dirs",
+          "status": "not_applied",
+          "note": "The model returned the function unchanged.",
+          "replacement": "def _get_sub_dirs(parent):\n    \"\"\"Returns a list of the child directories of the given parent directory\"\"\"\n    return [child for child in os.listdir(parent) if os.path.isdir(os.path.join(parent, child))]",
+          "diff": "",
+          "test_run": null,
+          "tokens_in": 455,
+          "tokens_out": 52,
+          "seconds": 2.46
+        }
+      ],
+      "root_cause_category": ""
+    },
+    {
+      "case": "thefuck-27",
+      "title": "thefuck bug 27",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 1,
+      "status": "not_fixed",
+      "fixed": false,
+      "attempts": 5,
+      "shortlist_hit": true,
+      "fault_rank": 2,
+      "shortlist_size": 10,
+      "selected_hit": true,
+      "patched": "",
+      "fix_at_fault": false,
+      "selected": "thefuck/rules/open.py::get_new_command",
+      "units_total": 266,
+      "tokens_in": 4482,
+      "tokens_out": 408,
+      "tokens": 4890,
+      "seconds": 27.59,
+      "message": "No verified fix after 5 attempt(s). The repository was left unchanged.",
+      "baseline_failed_tests": [
+        "tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]",
+        "tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]",
+        "tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "thefuck/rules/open.py::get_new_command",
+          "unit_name": "get_new_command",
+          "status": "rejected",
+          "note": "9 test(s) still failing (was 3) - rolled back.",
+          "replacement": "def get_new_command(command, settings):\n    return command.script[5:]",
+          "diff": "--- a/thefuck/rules/open.py\n+++ b/thefuck/rules/open.py\n@@ -1,2 +1,2 @@\n def get_new_command(command, settings):\n-    return 'open http://' + command.script[5:]\n+    return command.script[5:]",
+          "test_run": {
+            "exit_code": 1,
+            "clean": true,
+            "reason": "",
+            "passed": 9,
+            "failed": 9,
+            "errors": 0,
+            "total": 18,
+            "failed_tests": [
+              "tests/rules/test_open.py::test_get_new_command[command0-open http://foo.com]",
+              "tests/rules/test_open.py::test_get_new_command[command1-open http://foo.ly]",
+              "tests/rules/test_open.py::test_get_new_command[command2-open http://foo.org]",
+              "tests/rules/test_open.py::test_get_new_command[command3-open http://foo.net]",
+              "tests/rules/test_open.py::test_get_new_command[command4-open http://foo.se]",
+              "tests/rules/test_open.py::test_get_new_command[command5-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]"
+            ],
+            "frames": [
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              }
+            ],
+            "duration": 0.2598247528076172,
+            "output": ".........FFFFFFFFF                                                       [100%]\n=================================== FAILURES ===================================\n______________ test_get_new_command[command0-open http://foo.com] ______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.com' == 'open http://foo.com'\nE     - foo.com\nE     + open http://foo.com\n______________ test_get_new_command[command1-open http://foo.ly] _______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.ly' == 'open http://foo.ly'\nE     - foo.ly\nE     + open http://foo.ly\n______________ test_get_new_command[command2-open http://foo.org] ______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.org' == 'open http://foo.org'\nE     - foo.org\nE     + open http://foo.org\n______________ test_get_new_command[command3-open http://foo.net] ______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.net' == 'open http://foo.net'\nE     - foo.net\nE     + open http://foo.net\n______________ test_get_new_command[command4-open http://foo.se] _______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.se' == 'open http://foo.se'\nE     - foo.se\nE     + open http://foo.se\n______________ test_get_new_command[command5-open http://foo.io] _______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.io' == 'open http://foo.io'\nE     - foo.io\nE     + open http://foo.io\n____________ test_get_new_command[command6-xdg-open http://foo.io] _____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'pen foo.io' == 'xdg-open http://foo.io'\nE     - pen foo.io\nE     + xdg-open http://foo.io\n___________ test_get_new_command[command7-gnome-open http://foo.io] ____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert '-open foo.io' == 'gnome-open http://foo.io'\nE     - -open foo.io\nE     + gnome-open http://foo.io\n____________ test_get_new_command[command8-kde-open http://foo.io] _____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'pen foo.io' == 'kde-open http://foo.io'\nE     - pen foo.io\nE     + kde-open http://foo.io\n=========================== short test summary info ============================\nFAIL tests/rules/test_open.py::test_get_new_command[command0-open http://foo.com]\nFAIL tests/rules/test_open.py::test_get_new_command[command1-open http://foo.ly]\nFAIL tests/rules/test_open.py::test_get_new_command[command2-open http://foo.org]\nFAIL tests/rules/test_open.py::test_get_new_command[command3-open http://foo.net]\nFAIL tests/rules/test_open.py::test_get_new_command[command4-open http://foo.se]\nFAIL tests/rules/test_open.py::test_get_new_command[command5-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]\n9 failed, 9 passed in 0.04 seconds\n",
+            "runner": "pytest",
+            "all_passed": false
+          },
+          "tokens_in": 505,
+          "tokens_out": 20,
+          "seconds": 1.3
+        },
+        {
+          "number": 2,
+          "unit_uid": "thefuck/rules/open.py::get_new_command",
+          "unit_name": "get_new_command",
+          "status": "rejected",
+          "note": "9 test(s) still failing (was 3) - rolled back.",
+          "replacement": "def get_new_command(command, settings):\n    return command.script[5:]",
+          "diff": "--- a/thefuck/rules/open.py\n+++ b/thefuck/rules/open.py\n@@ -1,2 +1,2 @@\n def get_new_command(command, settings):\n-    return 'open http://' + command.script[5:]\n+    return command.script[5:]",
+          "test_run": {
+            "exit_code": 1,
+            "clean": true,
+            "reason": "",
+            "passed": 9,
+            "failed": 9,
+            "errors": 0,
+            "total": 18,
+            "failed_tests": [
+              "tests/rules/test_open.py::test_get_new_command[command0-open http://foo.com]",
+              "tests/rules/test_open.py::test_get_new_command[command1-open http://foo.ly]",
+              "tests/rules/test_open.py::test_get_new_command[command2-open http://foo.org]",
+              "tests/rules/test_open.py::test_get_new_command[command3-open http://foo.net]",
+              "tests/rules/test_open.py::test_get_new_command[command4-open http://foo.se]",
+              "tests/rules/test_open.py::test_get_new_command[command5-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]"
+            ],
+            "frames": [
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              }
+            ],
+            "duration": 0.2562112808227539,
+            "output": ".........FFFFFFFFF                                                       [100%]\n=================================== FAILURES ===================================\n______________ test_get_new_command[command0-open http://foo.com] ______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.com' == 'open http://foo.com'\nE     - foo.com\nE     + open http://foo.com\n______________ test_get_new_command[command1-open http://foo.ly] _______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.ly' == 'open http://foo.ly'\nE     - foo.ly\nE     + open http://foo.ly\n______________ test_get_new_command[command2-open http://foo.org] ______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.org' == 'open http://foo.org'\nE     - foo.org\nE     + open http://foo.org\n______________ test_get_new_command[command3-open http://foo.net] ______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.net' == 'open http://foo.net'\nE     - foo.net\nE     + open http://foo.net\n______________ test_get_new_command[command4-open http://foo.se] _______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.se' == 'open http://foo.se'\nE     - foo.se\nE     + open http://foo.se\n______________ test_get_new_command[command5-open http://foo.io] _______________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'foo.io' == 'open http://foo.io'\nE     - foo.io\nE     + open http://foo.io\n____________ test_get_new_command[command6-xdg-open http://foo.io] _____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'pen foo.io' == 'xdg-open http://foo.io'\nE     - pen foo.io\nE     + xdg-open http://foo.io\n___________ test_get_new_command[command7-gnome-open http://foo.io] ____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert '-open foo.io' == 'gnome-open http://foo.io'\nE     - -open foo.io\nE     + gnome-open http://foo.io\n____________ test_get_new_command[command8-kde-open http://foo.io] _____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'pen foo.io' == 'kde-open http://foo.io'\nE     - pen foo.io\nE     + kde-open http://foo.io\n=========================== short test summary info ============================\nFAIL tests/rules/test_open.py::test_get_new_command[command0-open http://foo.com]\nFAIL tests/rules/test_open.py::test_get_new_command[command1-open http://foo.ly]\nFAIL tests/rules/test_open.py::test_get_new_command[command2-open http://foo.org]\nFAIL tests/rules/test_open.py::test_get_new_command[command3-open http://foo.net]\nFAIL tests/rules/test_open.py::test_get_new_command[command4-open http://foo.se]\nFAIL tests/rules/test_open.py::test_get_new_command[command5-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]\n9 failed, 9 passed in 0.04 seconds\n",
+            "runner": "pytest",
+            "all_passed": false
+          },
+          "tokens_in": 878,
+          "tokens_out": 20,
+          "seconds": 3.46
+        },
+        {
+          "number": 3,
+          "unit_uid": "thefuck/rules/open.py::match",
+          "unit_name": "match",
+          "status": "rejected",
+          "note": "3 test(s) still failing (was 3) - rolled back.",
+          "replacement": "def match(command, settings):\n    return (command.script.startswith(('open', 'xdg-open', 'gnome-open', 'kde-open'))\n            and (\n                '.com' in command.script\n                or '.net' in command.script\n                or '.org' in command.script\n                or '.ly' in command.script\n                or '.io' in command.script\n                or '.se' in command.script\n                or '.edu' in command.script\n                or '.info' in command.script\n                or '.me' in command.script\n                or 'www.' in command.script\n                or command.script.startswith(('http://', 'https://'))))",
+          "diff": "--- a/thefuck/rules/open.py\n+++ b/thefuck/rules/open.py\n@@ -10,4 +10,5 @@\n                 or '.edu' in command.script\n                 or '.info' in command.script\n                 or '.me' in command.script\n-                or 'www.' in command.script))\n+                or 'www.' in command.script\n+                or command.script.startswith(('http://', 'https://'))))",
+          "test_run": {
+            "exit_code": 1,
+            "clean": true,
+            "reason": "",
+            "passed": 15,
+            "failed": 3,
+            "errors": 0,
+            "total": 18,
+            "failed_tests": [
+              "tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]"
+            ],
+            "frames": [
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              }
+            ],
+            "duration": 0.2691199779510498,
+            "output": "...............FFF                                                       [100%]\n=================================== FAILURES ===================================\n____________ test_get_new_command[command6-xdg-open http://foo.io] _____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'open http://pen foo.io' == 'xdg-open http://foo.io'\nE     - open http://pen foo.io\nE     ?             ----\nE     + xdg-open http://foo.io\nE     ? ++++\n___________ test_get_new_command[command7-gnome-open http://foo.io] ____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'open http://-open foo.io' == 'gnome-open http://foo.io'\nE     - open http://-open foo.io\nE     ?             ------\nE     + gnome-open http://foo.io\nE     ? ++++++\n____________ test_get_new_command[command8-kde-open http://foo.io] _____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'open http://pen foo.io' == 'kde-open http://foo.io'\nE     - open http://pen foo.io\nE     ?             ----\nE     + kde-open http://foo.io\nE     ? ++++\n=========================== short test summary info ============================\nFAIL tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]\n3 failed, 15 passed in 0.04 seconds\n",
+            "runner": "pytest",
+            "all_passed": false
+          },
+          "tokens_in": 607,
+          "tokens_out": 141,
+          "seconds": 7.02
+        },
+        {
+          "number": 4,
+          "unit_uid": "thefuck/rules/open.py::match",
+          "unit_name": "match",
+          "status": "rejected",
+          "note": "3 test(s) still failing (was 3) - rolled back.",
+          "replacement": "def match(command, settings):\n    return (command.script.startswith(('open', 'xdg-open', 'gnome-open', 'kde-open'))\n            and (\n                '.com' in command.script\n                or '.net' in command.script\n                or '.org' in command.script\n                or '.ly' in command.script\n                or '.io' in command.script\n                or '.se' in command.script\n                or '.edu' in command.script\n                or '.info' in command.script\n                or '.me' in command.script\n                or 'www.' in command.script\n                or command.script.startswith(('http://', 'https://'))))",
+          "diff": "--- a/thefuck/rules/open.py\n+++ b/thefuck/rules/open.py\n@@ -10,4 +10,5 @@\n                 or '.edu' in command.script\n                 or '.info' in command.script\n                 or '.me' in command.script\n-                or 'www.' in command.script))\n+                or 'www.' in command.script\n+                or command.script.startswith(('http://', 'https://'))))",
+          "test_run": {
+            "exit_code": 1,
+            "clean": true,
+            "reason": "",
+            "passed": 15,
+            "failed": 3,
+            "errors": 0,
+            "total": 18,
+            "failed_tests": [
+              "tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]"
+            ],
+            "frames": [
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              }
+            ],
+            "duration": 0.26334428787231445,
+            "output": "...............FFF                                                       [100%]\n=================================== FAILURES ===================================\n____________ test_get_new_command[command6-xdg-open http://foo.io] _____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'open http://pen foo.io' == 'xdg-open http://foo.io'\nE     - open http://pen foo.io\nE     ?             ----\nE     + xdg-open http://foo.io\nE     ? ++++\n___________ test_get_new_command[command7-gnome-open http://foo.io] ____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'open http://-open foo.io' == 'gnome-open http://foo.io'\nE     - open http://-open foo.io\nE     ?             ------\nE     + gnome-open http://foo.io\nE     ? ++++++\n____________ test_get_new_command[command8-kde-open http://foo.io] _____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'open http://pen foo.io' == 'kde-open http://foo.io'\nE     - open http://pen foo.io\nE     ?             ----\nE     + kde-open http://foo.io\nE     ? ++++\n=========================== short test summary info ============================\nFAIL tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]\n3 failed, 15 passed in 0.03 seconds\n",
+            "runner": "pytest",
+            "all_passed": false
+          },
+          "tokens_in": 1093,
+          "tokens_out": 141,
+          "seconds": 10.06
+        },
+        {
+          "number": 5,
+          "unit_uid": "thefuck/rules/history.py::get_new_command",
+          "unit_name": "get_new_command",
+          "status": "rejected",
+          "note": "3 test(s) still failing (was 3) - rolled back.",
+          "replacement": "def get_new_command(command, settings):\n    return get_closest(command.script,\n                       _history_of_exists_without_current(command).replace('open', 'xdg-open'))",
+          "diff": "--- a/thefuck/rules/history.py\n+++ b/thefuck/rules/history.py\n@@ -1,3 +1,3 @@\n def get_new_command(command, settings):\n     return get_closest(command.script,\n-                       _history_of_exists_without_current(command))\n+                       _history_of_exists_without_current(command).replace('open', 'xdg-open'))",
+          "test_run": {
+            "exit_code": 1,
+            "clean": true,
+            "reason": "",
+            "passed": 15,
+            "failed": 3,
+            "errors": 0,
+            "total": 18,
+            "failed_tests": [
+              "tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]",
+              "tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]"
+            ],
+            "frames": [
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              },
+              {
+                "file": "tests/rules/test_open.py",
+                "line": 31,
+                "func": "test_get_new_command"
+              }
+            ],
+            "duration": 0.259462833404541,
+            "output": "...............FFF                                                       [100%]\n=================================== FAILURES ===================================\n____________ test_get_new_command[command6-xdg-open http://foo.io] _____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'open http://pen foo.io' == 'xdg-open http://foo.io'\nE     - open http://pen foo.io\nE     ?             ----\nE     + xdg-open http://foo.io\nE     ? ++++\n___________ test_get_new_command[command7-gnome-open http://foo.io] ____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'open http://-open foo.io' == 'gnome-open http://foo.io'\nE     - open http://-open foo.io\nE     ?             ------\nE     + gnome-open http://foo.io\nE     ? ++++++\n____________ test_get_new_command[command8-kde-open http://foo.io] _____________\ntests/rules/test_open.py:31: in test_get_new_command\n    assert get_new_command(command, None) == new_command\nE   AssertionError: assert 'open http://pen foo.io' == 'kde-open http://foo.io'\nE     - open http://pen foo.io\nE     ?             ----\nE     + kde-open http://foo.io\nE     ? ++++\n=========================== short test summary info ============================\nFAIL tests/rules/test_open.py::test_get_new_command[command6-xdg-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command7-gnome-open http://foo.io]\nFAIL tests/rules/test_open.py::test_get_new_command[command8-kde-open http://foo.io]\n3 failed, 15 passed in 0.04 seconds\n",
+            "runner": "pytest",
+            "all_passed": false
+          },
+          "tokens_in": 510,
+          "tokens_out": 39,
+          "seconds": 1.89
+        }
+      ],
+      "root_cause_category": ""
+    }
+  ],
+  "summary": {
+    "runs": 2,
+    "fixed": 0,
+    "repair_rate": 0.0,
+    "correct_fix_rate": 0.0,
+    "plausible_only": 0,
+    "localization_recall": 100.0,
+    "selection_accuracy": 100.0,
+    "avg_attempts": 5,
+    "avg_tokens": 4729.5,
+    "avg_seconds": 30.09,
+    "median_seconds": 30.09,
+    "tokens_per_fix": null,
+    "seconds_per_fix": null,
+    "by_category": {
+      "real-world": 0.0
+    },
+    "by_difficulty": {}
+  },
+  "ablation": {
+    "rows": [
+      {
+        "case": "thefuck-25",
+        "category": "real-world",
+        "difficulty": "real",
+        "modes": {
+          "v1": {
+            "rank": 8,
+            "size": 8,
+            "context_pct": 2.5,
+            "fallback": false
+          },
+          "v2": {
+            "rank": 8,
+            "size": 9,
+            "context_pct": 2.8,
+            "fallback": false
+          },
+          "v3": {
+            "rank": 4,
+            "size": 9,
+            "context_pct": 2.7,
+            "fallback": false
+          }
+        }
+      },
+      {
+        "case": "thefuck-27",
+        "category": "real-world",
+        "difficulty": "real",
+        "modes": {
+          "v1": {
+            "rank": 2,
+            "size": 8,
+            "context_pct": 3.7,
+            "fallback": false
+          },
+          "v2": {
+            "rank": 2,
+            "size": 11,
+            "context_pct": 5.1,
+            "fallback": false
+          },
+          "v3": {
+            "rank": 2,
+            "size": 10,
+            "context_pct": 2.6,
+            "fallback": false
+          }
+        }
+      }
+    ],
+    "summary": {
+      "v1": {
+        "label": "Keyword only (Phase-I v1)",
+        "recall": 100.0,
+        "top1": 0.0,
+        "top3": 50.0,
+        "avg_size": 8,
+        "mrr": 0.312
+      },
+      "v2": {
+        "label": "+ call-aware expansion (v2)",
+        "recall": 100.0,
+        "top1": 0.0,
+        "top3": 50.0,
+        "avg_size": 10,
+        "mrr": 0.312
+      },
+      "v3": {
+        "label": "+ failing-test evidence (final)",
+        "recall": 100.0,
+        "top1": 0.0,
+        "top3": 50.0,
+        "avg_size": 9.5,
+        "mrr": 0.375
+      }
+    },
+    "cases": 2
+  }
+}

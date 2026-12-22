@@ -1,0 +1,24 @@
+{
+  "id": "vowels-uppercase",
+  "title": "Vowel counter ignores capital letters",
+  "category": "case-sensitivity",
+  "difficulty": "easy",
+  "tags": [
+    "string"
+  ],
+  "bug_report": "Capital vowels are not counted: the word HELLO gives 0 vowels instead of 2.",
+  "faulty": [
+    {
+      "file": "text_stats.py",
+      "function": "count_vowels"
+    }
+  ],
+  "reference_fix": {
+    "file": "text_stats.py",
+    "function": "count_vowels",
+    "source": "def count_vowels(text):\n    \"\"\"Number of vowels (a, e, i, o, u) in text, in any case.\"\"\"\n    return sum(1 for ch in text if ch.lower() in VOWELS)"
+  },
+  "source_files": [
+    "text_stats.py"
+  ]
+}

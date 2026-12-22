@@ -1,0 +1,44 @@
+{
+  "id": "thefuck-25",
+  "title": "thefuck bug 25",
+  "category": "real-world",
+  "difficulty": "real",
+  "tags": [
+    "bugsinpy",
+    "thefuck"
+  ],
+  "bug_report": "When mkdir fails because an intermediate directory is missing, thefuck should suggest a recursive directory-creation command for both mkdir and HDFS mkdir invocations.",
+  "faulty": [
+    {
+      "file": "thefuck/rules/mkdir_p.py",
+      "function": "get_new_command"
+    }
+  ],
+  "reference_fix": {
+    "file": "thefuck/rules/mkdir_p.py",
+    "function": "get_new_command",
+    "source": "@sudo_support\ndef get_new_command(command, settings):\n    return re.sub('\\\\bmkdir (.*)', 'mkdir -p \\\\1', command.script)"
+  },
+  "source_files": [],
+  "bugsinpy": {
+    "project": "thefuck",
+    "bug": "25",
+    "python_version": "3.7.0",
+    "buggy": "42a8b4f639269886e468762e6d100b6f01aad8ab",
+    "fixed": "298c04f89c081dc16c8653aa017ca85dd14bfad6"
+  },
+  "env": {
+    "python": "/Users/raajtalekar/bugs/venvs/thefuck-25/bin/python",
+    "test_targets": [
+      "tests/rules/test_mkdir_p.py"
+    ],
+    "acceptance": "regression",
+    "known_failing": [],
+    "test_timeout": 300.0,
+    "runner": "pytest"
+  },
+  "fail_to_pass": [
+    "tests/rules/test_mkdir_p.py::test_get_new_command[command1-hdfs dfs -mkdir -p foo/bar/baz]",
+    "tests/rules/test_mkdir_p.py::test_get_new_command[command2-./bin/hdfs dfs -mkdir -p foo/bar/baz]"
+  ]
+}

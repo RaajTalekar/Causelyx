@@ -1,0 +1,44 @@
+{
+  "id": "httpie-max-redirects",
+  "title": "HTTPie bug 2: max-redirects option ignored",
+  "category": "real-world",
+  "difficulty": "easy",
+  "tags": [
+    "bugsinpy",
+    "httpie",
+    "redirects"
+  ],
+  "bug_report": "HTTPie accepts a --max-redirects option, but the requested limit is ignored and the default redirect limit is used. Apply the user's configured limit to the request session before sending the request.",
+  "faulty": [
+    {
+      "file": "httpie/client.py",
+      "function": "get_response"
+    }
+  ],
+  "reference_fix": {
+    "file": "httpie/client.py",
+    "function": "get_response",
+    "source": "def get_response(args, config_dir):\n    \"\"\"Create a session and send a request using the CLI options.\"\"\"\n    requests_session = get_requests_session()\n    requests_session.max_redirects = args.max_redirects\n    return requests_session.request()"
+  },
+  "source_files": [],
+  "bugsinpy": {
+    "project": "httpie",
+    "bug": "2",
+    "python_version": "3.7.3",
+    "buggy": "356e0436510fee70b4071fac58be81c0a0a7db59",
+    "fixed": "e18b609ef7d867d6efa0efe42c832be5e0d09338"
+  },
+  "env": {
+    "python": "/Users/raajtalekar/Desktop/causelyx/venv/bin/python",
+    "test_targets": [
+      "tests/test_redirects.py"
+    ],
+    "acceptance": "strict",
+    "known_failing": [],
+    "test_timeout": 60.0,
+    "runner": "pytest"
+  },
+  "fail_to_pass": [
+    "tests/test_redirects.py::test_max_redirects_option_is_applied_to_request_session"
+  ]
+}

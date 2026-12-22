@@ -1,0 +1,24 @@
+{
+  "id": "median-even",
+  "title": "Median of an even-sized list",
+  "category": "missing-edge-case",
+  "difficulty": "medium",
+  "tags": [
+    "statistics"
+  ],
+  "bug_report": "The median of a list with an even number of values should be the average of the two middle numbers, but only one of the middle numbers comes back.",
+  "faulty": [
+    {
+      "file": "summary.py",
+      "function": "median"
+    }
+  ],
+  "reference_fix": {
+    "file": "summary.py",
+    "function": "median",
+    "source": "def median(values):\n    \"\"\"Middle value of a list; for an even count, the mean of the two middle values.\"\"\"\n    ordered = sorted(values)\n    mid = len(ordered) // 2\n    if len(ordered) % 2:\n        return ordered[mid]\n    return (ordered[mid - 1] + ordered[mid]) / 2"
+  },
+  "source_files": [
+    "summary.py"
+  ]
+}

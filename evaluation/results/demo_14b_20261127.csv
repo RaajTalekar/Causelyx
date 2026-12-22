@@ -1,0 +1,7 @@
+case,repeat,solved,attempts,tokens,seconds,selected_hit,shortlist_hit,correct,patched
+httpie-max-redirects,1,1,1,1452,29.4,1,1,1,httpie/client.py::get_response
+pysnooper-3,1,1,1,2528,50.5,1,1,1,pysnooper/pysnooper.py::get_write_function
+httpie-max-redirects,2,1,1,1456,24.27,1,1,1,httpie/client.py::get_response
+pysnooper-3,2,1,1,2531,27.86,1,1,1,pysnooper/pysnooper.py::get_write_function
+httpie-max-redirects,3,1,1,1457,23.77,1,1,1,httpie/client.py::get_response
+pysnooper-3,3,1,1,2538,35.1,1,1,1,pysnooper/pysnooper.py::get_write_function

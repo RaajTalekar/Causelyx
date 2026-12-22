@@ -1,0 +1,43 @@
+{
+  "id": "cookiecutter-3",
+  "title": "Cookiecutter BugsInPy bug 3: duplicate choices in prompt",
+  "category": "real-world",
+  "difficulty": "real",
+  "tags": [
+    "bugsinpy",
+    "cookiecutter",
+    "click-prompt"
+  ],
+  "bug_report": "When Cookiecutter asks the user to choose a template option, the choices are printed in the prompt and then printed a second time by Click. Keep the numbered choices in the prompt but disable Click's duplicate choice display.",
+  "faulty": [
+    {
+      "file": "cookiecutter/prompt.py",
+      "function": "read_user_choice"
+    }
+  ],
+  "reference_fix": {
+    "file": "cookiecutter/prompt.py",
+    "function": "read_user_choice",
+    "source": "def read_user_choice(var_name, options):\n    \"\"\"Prompt the user to choose from several options for the given variable.\n\n    The first item will be returned if no input happens.\n\n    :param str var_name: Variable as specified in the context\n    :param list options: Sequence of options that are available to select from\n    :return: Exactly one item of ``options`` that has been chosen by the user\n    \"\"\"\n    # Please see http://click.pocoo.org/4/api/#click.prompt\n    if not isinstance(options, list):\n        raise TypeError\n\n    if not options:\n        raise ValueError\n\n    choice_map = OrderedDict(\n        (u'{}'.format(i), value) for i, value in enumerate(options, 1)\n    )\n    choices = choice_map.keys()\n    default = u'1'\n\n    choice_lines = [u'{} - {}'.format(*c) for c in choice_map.items()]\n    prompt = u'\\n'.join((\n        u'Select {}:'.format(var_name),\n        u'\\n'.join(choice_lines),\n        u'Choose from {}'.format(u', '.join(choices))\n    ))\n\n    user_choice = click.prompt(\n        prompt, type=click.Choice(choices), default=default, show_choices=False\n    )\n    return choice_map[user_choice]"
+  },
+  "source_files": [],
+  "bugsinpy": {
+    "project": "cookiecutter",
+    "bug": "3",
+    "python_version": "3.6.9",
+    "buggy": "5c282f020a8db7e5e7c4e7b51b010556ca31fb7f",
+    "fixed": "7129d474206761a6156925db78eee4b62a0e3944"
+  },
+  "env": {
+    "test_targets": [
+      "tests/test_read_user_choice.py"
+    ],
+    "acceptance": "strict",
+    "known_failing": [],
+    "test_timeout": 120.0,
+    "runner": "pytest"
+  },
+  "fail_to_pass": [
+    "tests/test_read_user_choice.py"
+  ]
+}

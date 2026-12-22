@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "backend": "ollama",
+    "model": "qwen2.5-coder:7b",
+    "repeats": 3,
+    "cases": 1,
+    "created": "2026-11-27 15:28:24",
+    "seconds": 56.3,
+    "config": {
+      "backend": "ollama",
+      "model": "qwen2.5-coder:7b",
+      "host": "http://localhost:11434",
+      "api_key": "",
+      "temperature": 0.1,
+      "max_output_tokens": 768,
+      "request_timeout": 300.0,
+      "top_k": 8,
+      "callee_top_n": 3,
+      "callee_limit": 4,
+      "fallback_limit": 12,
+      "rerank_truncate": 600,
+      "use_callee_expansion": true,
+      "use_test_signal": true,
+      "max_attempts": 3,
+      "switch_unit_after": 2,
+      "feedback_on_retry": true,
+      "evidence_first_attempt": false,
+      "class_context": false,
+      "test_timeout": 120.0,
+      "runner": "auto",
+      "python": "",
+      "strict_acceptance": true,
+      "acceptance": "strict",
+      "known_failing": [],
+      "test_targets": [],
+      "explain": true,
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  },
+  "results": [
+    {
+      "case": "pysnooper-3",
+      "title": "PySnooper bug 3",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 1,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 2,
+      "shortlist_size": 5,
+      "selected_hit": true,
+      "patched": "pysnooper/pysnooper.py::get_write_function",
+      "fix_at_fault": true,
+      "selected": "pysnooper/pysnooper.py::get_write_function",
+      "units_total": 13,
+      "tokens_in": 1857,
+      "tokens_out": 269,
+      "tokens": 2126,
+      "seconds": 27.91,
+      "message": "Fixed get_write_function in pysnooper/pysnooper.py - 4 tests pass after 1 attempt(s).",
+      "root_cause_category": "missing-logic"
+    },
+    {
+      "case": "pysnooper-3",
+      "title": "PySnooper bug 3",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 2,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 2,
+      "shortlist_size": 5,
+      "selected_hit": true,
+      "patched": "pysnooper/pysnooper.py::get_write_function",
+      "fix_at_fault": true,
+      "selected": "pysnooper/pysnooper.py::get_write_function",
+      "units_total": 13,
+      "tokens_in": 1845,
+      "tokens_out": 240,
+      "tokens": 2085,
+      "seconds": 13.98,
+      "message": "Fixed get_write_function in pysnooper/pysnooper.py - 4 tests pass after 1 attempt(s).",
+      "root_cause_category": "missing-logic"
+    },
+    {
+      "case": "pysnooper-3",
+      "title": "PySnooper bug 3",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 3,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 2,
+      "shortlist_size": 5,
+      "selected_hit": true,
+      "patched": "pysnooper/pysnooper.py::get_write_function",
+      "fix_at_fault": true,
+      "selected": "pysnooper/pysnooper.py::get_write_function",
+      "units_total": 13,
+      "tokens_in": 1857,
+      "tokens_out": 246,
+      "tokens": 2103,
+      "seconds": 14.34,
+      "message": "Fixed get_write_function in pysnooper/pysnooper.py - 4 tests pass after 1 attempt(s).",
+      "root_cause_category": "missing-logic"
+    }
+  ],
+  "summary": {
+    "runs": 3,
+    "fixed": 3,
+    "repair_rate": 100.0,
+    "correct_fix_rate": 100.0,
+    "plausible_only": 0,
+    "localization_recall": 100.0,
+    "selection_accuracy": 100.0,
+    "avg_attempts": 1,
+    "avg_tokens": 2104.7,
+    "avg_seconds": 18.74,
+    "median_seconds": 14.34,
+    "tokens_per_fix": 2104.7,
+    "seconds_per_fix": 18.74,
+    "by_category": {
+      "real-world": 100.0
+    },
+    "by_difficulty": {}
+  },
+  "ablation": {
+    "rows": [
+      {
+        "case": "pysnooper-3",
+        "category": "real-world",
+        "difficulty": "real",
+        "modes": {
+          "v1": {
+            "rank": 2,
+            "size": 3,
+            "context_pct": 29.3,
+            "fallback": false
+          },
+          "v2": {
+            "rank": 2,
+            "size": 3,
+            "context_pct": 29.3,
+            "fallback": false
+          },
+          "v3": {
+            "rank": 2,
+            "size": 5,
+            "context_pct": 57.9,
+            "fallback": false
+          }
+        }
+      }
+    ],
+    "summary": {
+      "v1": {
+        "label": "Keyword only (Phase-I v1)",
+        "recall": 100.0,
+        "top1": 0.0,
+        "top3": 100.0,
+        "avg_size": 3,
+        "mrr": 0.5
+      },
+      "v2": {
+        "label": "+ call-aware expansion (v2)",
+        "recall": 100.0,
+        "top1": 0.0,
+        "top3": 100.0,
+        "avg_size": 3,
+        "mrr": 0.5
+      },
+      "v3": {
+        "label": "+ failing-test evidence (final)",
+        "recall": 100.0,
+        "top1": 0.0,
+        "top3": 100.0,
+        "avg_size": 5,
+        "mrr": 0.5
+      }
+    },
+    "cases": 1
+  }
+}

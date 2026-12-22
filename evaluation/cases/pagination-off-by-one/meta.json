@@ -1,0 +1,24 @@
+{
+  "id": "pagination-off-by-one",
+  "title": "Page numbers are 1-based",
+  "category": "off-by-one",
+  "difficulty": "easy",
+  "tags": [
+    "indexing"
+  ],
+  "bug_report": "The first page of results skips the first items; the list starts from the wrong place.",
+  "faulty": [
+    {
+      "file": "pagination.py",
+      "function": "paginate"
+    }
+  ],
+  "reference_fix": {
+    "file": "pagination.py",
+    "function": "paginate",
+    "source": "def paginate(items, page, per_page):\n    \"\"\"Items on a 1-based page number.\"\"\"\n    start = (page - 1) * per_page\n    return items[start:start + per_page]"
+  },
+  "source_files": [
+    "pagination.py"
+  ]
+}

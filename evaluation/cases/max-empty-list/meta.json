@@ -1,0 +1,25 @@
+{
+  "id": "max-empty-list",
+  "title": "Largest of an empty list crashes",
+  "category": "missing-edge-case",
+  "difficulty": "easy",
+  "tags": [
+    "crash",
+    "traceback"
+  ],
+  "bug_report": "Asking for the largest value of an empty list crashes instead of returning None.",
+  "faulty": [
+    {
+      "file": "stats.py",
+      "function": "largest"
+    }
+  ],
+  "reference_fix": {
+    "file": "stats.py",
+    "function": "largest",
+    "source": "def largest(items):\n    \"\"\"Return the largest item, or None for an empty list.\"\"\"\n    if not items:\n        return None\n    best = items[0]\n    for item in items[1:]:\n        if item > best:\n            best = item\n    return best"
+  },
+  "source_files": [
+    "stats.py"
+  ]
+}

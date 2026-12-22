@@ -1,0 +1,27 @@
+{
+  "id": "shipping-callee",
+  "title": "Order total wrong - fault is in the shipping helper",
+  "category": "wrong-operator",
+  "difficulty": "hard",
+  "tags": [
+    "callee",
+    "multi-file",
+    "symptom-only"
+  ],
+  "bug_report": "The order total comes out too high whenever the delivery is heavy.",
+  "faulty": [
+    {
+      "file": "shipping.py",
+      "function": "shipping_cost"
+    }
+  ],
+  "reference_fix": {
+    "file": "shipping.py",
+    "function": "shipping_cost",
+    "source": "def shipping_cost(weight, country):\n    \"\"\"Base rate by destination plus a surcharge for loads above 5 kg.\"\"\"\n    base = RATES.get(country, 200)\n    if weight > 5:\n        return base + 10 * (weight - 5)\n    return base"
+  },
+  "source_files": [
+    "orders.py",
+    "shipping.py"
+  ]
+}

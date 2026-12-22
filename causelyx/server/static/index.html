@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Causelyx - bug localization, repair and root-cause analysis</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101b33'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23d9961a' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%232e9e5b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand"><h1>Causelyx</h1><span>locate, repair, verify, explain</span></div>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button class="tab" role="tab" id="tab-debug" aria-selected="true" data-view="debug">Debug</button>
+      <button class="tab" role="tab" id="tab-bench" aria-selected="false" data-view="bench">Benchmark</button>
+      <button class="tab" role="tab" id="tab-how" aria-selected="false" data-view="how">How it works</button>
+    </nav>
+    <div class="pills">
+      <span class="pill" id="pill-engine"><i class="dot"></i><span>checking engine</span></span>
+      <span class="pill" id="pill-tests"><i class="dot"></i><span>test runner</span></span>
+    </div>
+  </header>
+
+  <!-- ====================== left rail ====================== -->
+  <aside class="rail">
+    <h2>Bug to investigate</h2>
+    <div class="seg" role="group" aria-label="Source">
+      <button id="src-case" aria-pressed="true">Demo case</button>
+      <button id="src-path" aria-pressed="false">My repository</button>
+    </div>
+
+    <div id="box-case">
+      <label class="f">Case
+        <select id="case-select"></select>
+      </label>
+      <div class="tagrow" id="case-tags"></div>
+    </div>
+    <div id="box-path" hidden>
+      <label class="f">Repository folder
+        <input type="text" id="repo-path" placeholder="/path/to/your/python/project" spellcheck="false">
+      </label>
+      <p class="hint">Must contain Python code and a pytest-style test suite with at least one failing test. Causelyx works on a temporary copy; you decide whether to apply the fix.</p>
+    </div>
+    <label class="f">Bug report
+      <textarea id="bug" placeholder="Describe the symptom in plain words, e.g. &quot;The total shown to the customer is always one too low.&quot;"></textarea>
+    </label>
+
+    <h2>Engine</h2>
+    <label class="f">Backend
+      <select id="backend">
+        <option value="ollama">Local model (Ollama) - code stays on this PC</option>
+        <option value="baseline">Rule-based baseline - no model</option>
+        <option value="openai">Hosted / OpenAI-compatible API</option>
+      </select>
+    </label>
+    <div id="box-model">
+      <label class="f">Model <input type="text" id="model" value="qwen2.5-coder:7b" spellcheck="false"></label>
+      <label class="f" id="box-host">Server address <input type="text" id="host" value="http://localhost:11434" spellcheck="false"></label>
+      <label class="f" id="box-key" hidden>API key <input type="password" id="apikey" autocomplete="off" placeholder="stays in this browser tab"></label>
+    </div>
+    <div class="status-line"><i class="dot" id="engine-dot"></i><span id="engine-msg">Checking...</span></div>
+
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn primary" id="run">Run Causelyx</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn small" id="preview" title="Runs only the static-analysis stage; no model needed">Preview localization</button>
+    </div>
+
+    <details class="opt">
+      <summary>Options</summary>
+      <label class="f">Repair attempts <input type="number" id="attempts" value="3" min="1" max="8"></label>
+      <label class="f">Shortlist size (K) <input type="number" id="topk" value="8" min="1" max="20"></label>
+      <label class="check"><input type="checkbox" id="o-callee" checked><span>Call-aware expansion<small>Add functions called by the best matches.</small></span></label>
+      <label class="check"><input type="checkbox" id="o-signal" checked><span>Failing-test evidence<small>Boost functions the failing tests call or crash in.</small></span></label>
+      <label class="check"><input type="checkbox" id="o-evidence"><span>Show test output on attempt 1<small>Off = paper behaviour (only the bug report and the function).</small></span></label>
+      <label class="check"><input type="checkbox" id="o-class"><span>Class context for methods<small>Also show the code that defines the attributes a method uses.</small></span></label>
+      <label class="check"><input type="checkbox" id="o-explain" checked><span>Explain the root cause<small>After a verified fix.</small></span></label>
+    </details>
+
+  </aside>
+
+  <!-- ====================== main ====================== -->
+  <main class="main">
+
+    <!-- ---------- DEBUG ---------- -->
+    <section id="view-debug" class="view">
+      <div id="empty" class="empty">
+        <h3>Pick a bug and press Run Causelyx</h3>
+        <p>The pipeline first runs your tests, narrows the repository to a few suspect functions, asks the model to repair one, and only keeps the patch if every test passes.</p>
+      </div>
+
+      <div id="live" hidden>
+        <div class="track" id="track"></div>
+        <div class="loop" id="loop" aria-live="polite">
+          <svg width="150" height="22" viewBox="0 0 150 22" aria-hidden="true"><path class="arc" d="M146 2 C146 20 4 20 4 6"/><path class="arc" d="M0 9 L4 4 L8 9"/></svg>
+          <span id="loop-text">If the tests still fail, the patch is rolled back and the next attempt starts</span>
+        </div>
+
+        <div class="verdict" id="verdict" hidden></div>
+
+        <div class="sec input" id="sec-baseline" hidden>
+          <header><h2>Baseline test run</h2><span id="baseline-sub"></span></header>
+          <div class="panel" id="baseline"></div>
+        </div>
+
+        <div class="sec localize" id="sec-localize" hidden>
+          <header><h2>Bug localization</h2><span id="loc-sub"></span></header>
+          <div class="panel">
+            <div class="funnel" id="funnel"></div>
+            <div class="saved" id="saved"></div>
+          </div>
+          <div class="panel" style="margin-top:12px">
+            <div class="mapwrap" id="mapwrap">
+              <svg class="edges" id="edges" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--localize)"/></marker></defs></svg>
+              <div class="files" id="map"></div>
+            </div>
+            <div class="legend">
+              <span><i style="background:color-mix(in srgb,var(--localize) 30%,var(--panel))"></i>keyword match</span>
+              <span><i style="border:1.5px dashed var(--localize)"></i>called by a failing test</span>
+              <span><i style="border:2px solid var(--localize);background:var(--panel)"></i>added because a top match calls it</span>
+              <span><i style="background:var(--repair)"></i>selected</span>
+              <span><i style="background:var(--del-bg);border-color:var(--bad)"></i>rejected</span>
+              <span><i style="background:var(--output)"></i>fixed</span>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:12px;padding:6px 6px 10px">
+            <table class="t" id="shortlist"></table>
+            <div class="reason" id="reason" hidden></div>
+            <pre class="stream" id="rerank-stream" hidden></pre>
+          </div>
+        </div>
+
+        <div class="sec repair" id="sec-repair" hidden>
+          <header><h2>Repair and verification</h2><span id="rep-sub"></span></header>
+          <div id="attempt-list"></div>
+        </div>
+
+        <div class="sec output" id="sec-output" hidden>
+          <header><h2>Root cause</h2><span id="rca-sub"></span></header>
+          <div class="panel rca" id="rca"></div>
+        </div>
+      </div>
+
+      <details class="sec" id="src-details" style="margin-top:26px" hidden>
+        <summary style="cursor:pointer;font-weight:700">Repository source</summary>
+        <div class="srcview" style="margin-top:10px"><ul id="src-files"></ul><pre id="src-code"></pre></div>
+      </details>
+    </section>
+
+    <!-- ---------- BENCHMARK ---------- -->
+    <section id="view-bench" class="view" hidden>
+      <div class="sec input" style="margin-top:0">
+        <header><h2>Evaluation on the bug dataset</h2><span id="bench-sub">17 seeded bugs - same engine settings as the left panel</span></header>
+        <div class="panel" style="display:flex;gap:14px;align-items:end;flex-wrap:wrap">
+          <label class="f" style="margin:0">Repeats per bug
+            <select id="repeats" style="width:90px"><option>1</option><option>2</option><option>3</option><option>5</option></select>
+          </label>
+          <button class="btn" id="bench-run" style="background:var(--ink);color:var(--panel)">Run benchmark</button>
+          <button class="btn" id="bench-stop" hidden>Stop</button>
+          <label class="f" style="margin:0 0 0 auto">Saved results
+            <select id="saved-results" style="min-width:260px"><option value="">(none yet)</option></select>
+          </label>
+        </div>
+        <div class="progress" id="bench-progress" hidden><i></i></div>
+        <p class="hint" id="bench-msg"></p>
+      </div>
+
+      <div class="sec" id="bench-summary" hidden>
+        <div class="ledger" id="bench-ledger"></div>
+      </div>
+
+      <div class="grid2 sec" id="bench-charts" hidden>
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:14px">Repair rate by defect type</h3><div class="hbars" id="chart-cat"></div></div>
+        <div class="panel"><h3 style="margin:0 0 10px;font-size:14px">Repair rate by difficulty</h3><div class="hbars" id="chart-diff"></div></div>
+      </div>
+
+      <div class="sec localize">
+        <header><h2>Localization ablation</h2><span>Does each idea help? Deterministic - no model involved</span></header>
+        <div class="panel" style="padding:6px 6px 10px"><table class="t" id="ablation"></table></div>
+      </div>
+
+      <div class="sec repair">
+        <header><h2>Per-bug results</h2><span id="bench-table-sub"></span></header>
+        <div class="panel" style="padding:6px 6px 10px"><table class="t" id="bench-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ---------- HOW IT WORKS ---------- -->
+    <section id="view-how" class="view how" hidden>
+      <div class="sec input" style="margin-top:0">
+        <header><h2>The pipeline</h2><span>Matches the architecture in the specification (FIG. 1 and FIG. 2)</span></header>
+        <div class="track" style="margin-bottom:6px">
+          <div class="station s-input" data-state="done"><div class="nm"><span class="num">1</span>Input</div><div class="txt">Bug report in plain English plus the repository. Backend reachability is checked before anything is touched.</div></div>
+          <div class="station s-localize" data-state="done"><div class="nm"><span class="num">2</span>Localization</div><div class="txt">AST function extraction, keyword scoring, call-aware shortlist, then the model picks one function.</div></div>
+          <div class="station s-repair" data-state="done"><div class="nm"><span class="num">3</span>AI repair</div><div class="txt">The model sees only the bug report and that one function. Output is normalised and syntax-checked.</div></div>
+          <div class="station s-verify" data-state="done"><div class="nm"><span class="num">4</span>Verification</div><div class="txt">The project's own tests decide. Every test must pass; otherwise the file is restored.</div></div>
+          <div class="station s-output" data-state="done"><div class="nm"><span class="num">5</span>Output</div><div class="txt">Diff, token ledger and a root-cause explanation of why the bug happened.</div></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h3>Safety gates</h3><p>Why a green result can be trusted.</p>
+          <ol>
+            <li><b>Baseline first.</b> If the tests cannot run cleanly, or nothing fails, Causelyx stops before any model is called.</li>
+            <li><b>Tests are never edited.</b> Test files are excluded from the candidates, so a fix cannot "pass" by weakening a test.</li>
+            <li><b>All tests must pass.</b> A patch that only reduces the number of failures is rejected.</li>
+            <li><b>Precondition check.</b> The target lines must still match what the model saw, or nothing is written.</li>
+            <li><b>Backup and rollback.</b> Every failed attempt restores the original file; unexpected errors do too.</li>
+            <li><b>Time limit.</b> A patch that loops forever cannot hang the run.</li>
+          </ol></div>
+        <div class="panel"><h3>What is new compared with Phase I</h3><p>Everything below can be switched off to reproduce the Phase-I behaviour.</p>
+          <ol>
+            <li><b>Root-cause analysis.</b> A deterministic classifier labels the defect (off-by-one, boundary, missing edge case, ...) from the AST diff; the model explains it in plain words.</li>
+            <li><b>Failing-test evidence.</b> Functions called by the failing tests, or present in the traceback, are boosted in the ranking.</li>
+            <li><b>Retries that learn.</b> A retry shows the model its rejected patch and the test output; after two failures the next suspect is tried - the callees of the failed function first.</li>
+            <li><b>Rule-based baseline.</b> A model-free mutation repairer gives the evaluation a reference point and keeps the demo alive without a model.</li>
+            <li><b>Evaluation harness.</b> 17 bugs, repeatable runs, ablation of the localization ideas, CSV/JSON results.</li>
+          </ol></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

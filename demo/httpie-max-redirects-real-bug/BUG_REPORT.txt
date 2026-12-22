@@ -1,0 +1,1 @@
+HTTPie accepts a --max-redirects option, but the requested limit is ignored and the default redirect limit is used. Apply the user's configured limit to the request session before sending the request.

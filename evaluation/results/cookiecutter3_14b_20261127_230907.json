@@ -1,0 +1,295 @@
+{
+  "meta": {
+    "backend": "ollama",
+    "model": "qwen2.5-coder:14b",
+    "repeats": 3,
+    "cases": 1,
+    "created": "2026-11-27 23:12:18",
+    "seconds": 190.0,
+    "config": {
+      "backend": "ollama",
+      "model": "qwen2.5-coder:14b",
+      "host": "http://localhost:11434",
+      "api_key": "",
+      "temperature": 0.1,
+      "max_output_tokens": 768,
+      "request_timeout": 300.0,
+      "top_k": 8,
+      "callee_top_n": 3,
+      "callee_limit": 4,
+      "fallback_limit": 12,
+      "rerank_truncate": 600,
+      "use_callee_expansion": true,
+      "use_test_signal": true,
+      "max_attempts": 5,
+      "switch_unit_after": 2,
+      "feedback_on_retry": true,
+      "evidence_first_attempt": true,
+      "class_context": false,
+      "test_timeout": 120.0,
+      "runner": "auto",
+      "python": "/Users/raajtalekar/Desktop/causelyx/evaluation/.venv/cookiecutter3/bin/python",
+      "strict_acceptance": true,
+      "acceptance": "strict",
+      "known_failing": [],
+      "test_targets": [],
+      "explain": true,
+      "price_in": 0.0,
+      "price_out": 0.0
+    }
+  },
+  "results": [
+    {
+      "case": "cookiecutter-3",
+      "title": "Cookiecutter BugsInPy bug 3: duplicate choices in prompt",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 1,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 1,
+      "shortlist_size": 10,
+      "selected_hit": true,
+      "patched": "cookiecutter/prompt.py::read_user_choice",
+      "fix_at_fault": true,
+      "selected": "cookiecutter/prompt.py::read_user_choice",
+      "units_total": 63,
+      "tokens_in": 3792,
+      "tokens_out": 416,
+      "tokens": 4208,
+      "seconds": 96.34,
+      "message": "Fixed read_user_choice in cookiecutter/prompt.py - 5 tests pass after 1 attempt(s).",
+      "baseline_failed_tests": [
+        "tests/test_read_user_choice.py::test_click_invocation[1-hello]",
+        "tests/test_read_user_choice.py::test_click_invocation[2-world]",
+        "tests/test_read_user_choice.py::test_click_invocation[3-foo]",
+        "tests/test_read_user_choice.py::test_click_invocation[4-bar]"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "cookiecutter/prompt.py::read_user_choice",
+          "unit_name": "read_user_choice",
+          "status": "accepted",
+          "note": "All 5 tests pass.",
+          "replacement": "def read_user_choice(var_name, options):\n    \"\"\"Prompt the user to choose from several options for the given variable.\n\n    The first item will be returned if no input happens.\n\n    :param str var_name: Variable as specified in the context\n    :param list options: Sequence of options that are available to select from\n    :return: Exactly one item of ``options`` that has been chosen by the user\n    \"\"\"\n    # Please see http://click.pocoo.org/4/api/#click.prompt\n    if not isinstance(options, list):\n        raise TypeError\n\n    if not options:\n        raise ValueError\n\n    choice_map = OrderedDict(\n        (u'{}'.format(i), value) for i, value in enumerate(options, 1)\n    )\n    choices = choice_map.keys()\n    default = u'1'\n\n    choice_lines = [u'{} - {}'.format(*c) for c in choice_map.items()]\n    prompt = u'\\n'.join((\n        u'Select {}:'.format(var_name),\n        u'\\n'.join(choice_lines),\n        u'Choose from {}'.format(u', '.join(choices))\n    ))\n\n    user_choice = click.prompt(\n        prompt, type=click.Choice(choices), default=default, show_choices=False\n    )\n    return choice_map[user_choice]",
+          "diff": "--- a/cookiecutter/prompt.py\n+++ b/cookiecutter/prompt.py\n@@ -28,6 +28,6 @@\n     ))\n \n     user_choice = click.prompt(\n-        prompt, type=click.Choice(choices), default=default\n+        prompt, type=click.Choice(choices), default=default, show_choices=False\n     )\n     return choice_map[user_choice]",
+          "test_run": {
+            "exit_code": 0,
+            "clean": true,
+            "reason": "",
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "total": 5,
+            "failed_tests": [],
+            "frames": [],
+            "duration": 0.5212938785552979,
+            "output": ".....                                                                    [100%]\n================================ tests coverage ================================\n_______________ coverage: platform darwin, python 3.9.6-final-0 ________________\n\nName                          Stmts   Miss  Cover\n-------------------------------------------------\ncookiecutter/__init__.py          1      0   100%\ncookiecutter/__main__.py          2      2     0%\ncookiecutter/cli.py              50     50     0%\ncookiecutter/config.py           51     51     0%\ncookiecutter/environment.py      20     13    35%\ncookiecutter/exceptions.py       23      4    83%\ncookiecutter/extensions.py        8      8     0%\ncookiecutter/find.py             17     17     0%\ncookiecutter/generate.py        165    165     0%\ncookiecutter/hooks.py            60     60     0%\ncookiecutter/log.py              21     21     0%\ncookiecutter/main.py             30     30     0%\ncookiecutter/prompt.py           89     61    31%\ncookiecutter/replay.py           29     29     0%\ncookiecutter/repository.py       38     38     0%\ncookiecutter/utils.py            49     32    35%\ncookiecutter/vcs.py              53     53     0%\ncookiecutter/zipfile.py          61     61     0%\n-------------------------------------------------\nTOTAL                           767    695     9%\n5 passed in 0.10s\n",
+            "runner": "pytest",
+            "all_passed": true
+          },
+          "tokens_in": 934,
+          "tokens_out": 271,
+          "seconds": 35.02
+        }
+      ],
+      "root_cause_category": "missing-logic"
+    },
+    {
+      "case": "cookiecutter-3",
+      "title": "Cookiecutter BugsInPy bug 3: duplicate choices in prompt",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 2,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 1,
+      "shortlist_size": 10,
+      "selected_hit": true,
+      "patched": "cookiecutter/prompt.py::read_user_choice",
+      "fix_at_fault": true,
+      "selected": "cookiecutter/prompt.py::read_user_choice",
+      "units_total": 63,
+      "tokens_in": 3792,
+      "tokens_out": 416,
+      "tokens": 4208,
+      "seconds": 46.27,
+      "message": "Fixed read_user_choice in cookiecutter/prompt.py - 5 tests pass after 1 attempt(s).",
+      "baseline_failed_tests": [
+        "tests/test_read_user_choice.py::test_click_invocation[1-hello]",
+        "tests/test_read_user_choice.py::test_click_invocation[2-world]",
+        "tests/test_read_user_choice.py::test_click_invocation[3-foo]",
+        "tests/test_read_user_choice.py::test_click_invocation[4-bar]"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "cookiecutter/prompt.py::read_user_choice",
+          "unit_name": "read_user_choice",
+          "status": "accepted",
+          "note": "All 5 tests pass.",
+          "replacement": "def read_user_choice(var_name, options):\n    \"\"\"Prompt the user to choose from several options for the given variable.\n\n    The first item will be returned if no input happens.\n\n    :param str var_name: Variable as specified in the context\n    :param list options: Sequence of options that are available to select from\n    :return: Exactly one item of ``options`` that has been chosen by the user\n    \"\"\"\n    # Please see http://click.pocoo.org/4/api/#click.prompt\n    if not isinstance(options, list):\n        raise TypeError\n\n    if not options:\n        raise ValueError\n\n    choice_map = OrderedDict(\n        (u'{}'.format(i), value) for i, value in enumerate(options, 1)\n    )\n    choices = choice_map.keys()\n    default = u'1'\n\n    choice_lines = [u'{} - {}'.format(*c) for c in choice_map.items()]\n    prompt = u'\\n'.join((\n        u'Select {}:'.format(var_name),\n        u'\\n'.join(choice_lines),\n        u'Choose from {}'.format(u', '.join(choices))\n    ))\n\n    user_choice = click.prompt(\n        prompt, type=click.Choice(choices), default=default, show_choices=False\n    )\n    return choice_map[user_choice]",
+          "diff": "--- a/cookiecutter/prompt.py\n+++ b/cookiecutter/prompt.py\n@@ -28,6 +28,6 @@\n     ))\n \n     user_choice = click.prompt(\n-        prompt, type=click.Choice(choices), default=default\n+        prompt, type=click.Choice(choices), default=default, show_choices=False\n     )\n     return choice_map[user_choice]",
+          "test_run": {
+            "exit_code": 0,
+            "clean": true,
+            "reason": "",
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "total": 5,
+            "failed_tests": [],
+            "frames": [],
+            "duration": 0.42501211166381836,
+            "output": ".....                                                                    [100%]\n================================ tests coverage ================================\n_______________ coverage: platform darwin, python 3.9.6-final-0 ________________\n\nName                          Stmts   Miss  Cover\n-------------------------------------------------\ncookiecutter/__init__.py          1      0   100%\ncookiecutter/__main__.py          2      2     0%\ncookiecutter/cli.py              50     50     0%\ncookiecutter/config.py           51     51     0%\ncookiecutter/environment.py      20     13    35%\ncookiecutter/exceptions.py       23      4    83%\ncookiecutter/extensions.py        8      8     0%\ncookiecutter/find.py             17     17     0%\ncookiecutter/generate.py        165    165     0%\ncookiecutter/hooks.py            60     60     0%\ncookiecutter/log.py              21     21     0%\ncookiecutter/main.py             30     30     0%\ncookiecutter/prompt.py           89     61    31%\ncookiecutter/replay.py           29     29     0%\ncookiecutter/repository.py       38     38     0%\ncookiecutter/utils.py            49     32    35%\ncookiecutter/vcs.py              53     53     0%\ncookiecutter/zipfile.py          61     61     0%\n-------------------------------------------------\nTOTAL                           767    695     9%\n5 passed in 0.11s\n",
+            "runner": "pytest",
+            "all_passed": true
+          },
+          "tokens_in": 934,
+          "tokens_out": 271,
+          "seconds": 29.21
+        }
+      ],
+      "root_cause_category": "missing-logic"
+    },
+    {
+      "case": "cookiecutter-3",
+      "title": "Cookiecutter BugsInPy bug 3: duplicate choices in prompt",
+      "category": "real-world",
+      "difficulty": "real",
+      "repeat": 3,
+      "status": "verified",
+      "fixed": true,
+      "attempts": 1,
+      "shortlist_hit": true,
+      "fault_rank": 1,
+      "shortlist_size": 10,
+      "selected_hit": true,
+      "patched": "cookiecutter/prompt.py::read_user_choice",
+      "fix_at_fault": true,
+      "selected": "cookiecutter/prompt.py::read_user_choice",
+      "units_total": 63,
+      "tokens_in": 3792,
+      "tokens_out": 415,
+      "tokens": 4207,
+      "seconds": 47.08,
+      "message": "Fixed read_user_choice in cookiecutter/prompt.py - 5 tests pass after 1 attempt(s).",
+      "baseline_failed_tests": [
+        "tests/test_read_user_choice.py::test_click_invocation[1-hello]",
+        "tests/test_read_user_choice.py::test_click_invocation[2-world]",
+        "tests/test_read_user_choice.py::test_click_invocation[3-foo]",
+        "tests/test_read_user_choice.py::test_click_invocation[4-bar]"
+      ],
+      "attempt_log": [
+        {
+          "number": 1,
+          "unit_uid": "cookiecutter/prompt.py::read_user_choice",
+          "unit_name": "read_user_choice",
+          "status": "accepted",
+          "note": "All 5 tests pass.",
+          "replacement": "def read_user_choice(var_name, options):\n    \"\"\"Prompt the user to choose from several options for the given variable.\n\n    The first item will be returned if no input happens.\n\n    :param str var_name: Variable as specified in the context\n    :param list options: Sequence of options that are available to select from\n    :return: Exactly one item of ``options`` that has been chosen by the user\n    \"\"\"\n    # Please see http://click.pocoo.org/4/api/#click.prompt\n    if not isinstance(options, list):\n        raise TypeError\n\n    if not options:\n        raise ValueError\n\n    choice_map = OrderedDict(\n        (u'{}'.format(i), value) for i, value in enumerate(options, 1)\n    )\n    choices = choice_map.keys()\n    default = u'1'\n\n    choice_lines = [u'{} - {}'.format(*c) for c in choice_map.items()]\n    prompt = u'\\n'.join((\n        u'Select {}:'.format(var_name),\n        u'\\n'.join(choice_lines),\n        u'Choose from {}'.format(u', '.join(choices))\n    ))\n\n    user_choice = click.prompt(\n        prompt, type=click.Choice(choices), default=default, show_choices=False\n    )\n    return choice_map[user_choice]",
+          "diff": "--- a/cookiecutter/prompt.py\n+++ b/cookiecutter/prompt.py\n@@ -28,6 +28,6 @@\n     ))\n \n     user_choice = click.prompt(\n-        prompt, type=click.Choice(choices), default=default\n+        prompt, type=click.Choice(choices), default=default, show_choices=False\n     )\n     return choice_map[user_choice]",
+          "test_run": {
+            "exit_code": 0,
+            "clean": true,
+            "reason": "",
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "total": 5,
+            "failed_tests": [],
+            "frames": [],
+            "duration": 0.4032731056213379,
+            "output": ".....                                                                    [100%]\n================================ tests coverage ================================\n_______________ coverage: platform darwin, python 3.9.6-final-0 ________________\n\nName                          Stmts   Miss  Cover\n-------------------------------------------------\ncookiecutter/__init__.py          1      0   100%\ncookiecutter/__main__.py          2      2     0%\ncookiecutter/cli.py              50     50     0%\ncookiecutter/config.py           51     51     0%\ncookiecutter/environment.py      20     13    35%\ncookiecutter/exceptions.py       23      4    83%\ncookiecutter/extensions.py        8      8     0%\ncookiecutter/find.py             17     17     0%\ncookiecutter/generate.py        165    165     0%\ncookiecutter/hooks.py            60     60     0%\ncookiecutter/log.py              21     21     0%\ncookiecutter/main.py             30     30     0%\ncookiecutter/prompt.py           89     61    31%\ncookiecutter/replay.py           29     29     0%\ncookiecutter/repository.py       38     38     0%\ncookiecutter/utils.py            49     32    35%\ncookiecutter/vcs.py              53     53     0%\ncookiecutter/zipfile.py          61     61     0%\n-------------------------------------------------\nTOTAL                           767    695     9%\n5 passed in 0.10s\n",
+            "runner": "pytest",
+            "all_passed": true
+          },
+          "tokens_in": 934,
+          "tokens_out": 271,
+          "seconds": 29.79
+        }
+      ],
+      "root_cause_category": "missing-logic"
+    }
+  ],
+  "summary": {
+    "runs": 3,
+    "fixed": 3,
+    "repair_rate": 100.0,
+    "correct_fix_rate": 100.0,
+    "plausible_only": 0,
+    "localization_recall": 100.0,
+    "selection_accuracy": 100.0,
+    "avg_attempts": 1,
+    "avg_tokens": 4207.7,
+    "avg_seconds": 63.23,
+    "median_seconds": 47.08,
+    "tokens_per_fix": 4207.7,
+    "seconds_per_fix": 63.23,
+    "by_category": {
+      "real-world": 100.0
+    },
+    "by_difficulty": {}
+  },
+  "ablation": {
+    "rows": [
+      {
+        "case": "cookiecutter-3",
+        "category": "real-world",
+        "difficulty": "real",
+        "modes": {
+          "v1": {
+            "rank": 1,
+            "size": 8,
+            "context_pct": 14.5,
+            "fallback": false
+          },
+          "v2": {
+            "rank": 1,
+            "size": 10,
+            "context_pct": 16.7,
+            "fallback": false
+          },
+          "v3": {
+            "rank": 1,
+            "size": 10,
+            "context_pct": 16.7,
+            "fallback": false
+          }
+        }
+      }
+    ],
+    "summary": {
+      "v1": {
+        "label": "Keyword only (Phase-I v1)",
+        "recall": 100.0,
+        "top1": 100.0,
+        "top3": 100.0,
+        "avg_size": 8,
+        "mrr": 1.0
+      },
+      "v2": {
+        "label": "+ call-aware expansion (v2)",
+        "recall": 100.0,
+        "top1": 100.0,
+        "top3": 100.0,
+        "avg_size": 10,
+        "mrr": 1.0
+      },
+      "v3": {
+        "label": "+ failing-test evidence (final)",
+        "recall": 100.0,
+        "top1": 100.0,
+        "top3": 100.0,
+        "avg_size": 10,
+        "mrr": 1.0
+      }
+    },
+    "cases": 1
+  }
+}
