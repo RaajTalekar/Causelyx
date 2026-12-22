@@ -132,3 +132,4 @@ demo/                shop/ (spec example) and library/ (7 modules, bug found via
 tests/               test-suite + fake Ollama server
 docs/                ARCHITECTURE.md, DEMO_SCRIPT.md, VIVA_QA.md
 ```
+AI-Assisted Bug Localization and Root-Cause Analysis
